@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Building2,
   CreditCard,
@@ -66,12 +66,18 @@ function Header() {
           <a href="#how" className="hover:text-foreground transition-smooth">How it works</a>
         </nav>
         <div className="flex items-center gap-3">
-          <button className="hidden sm:inline-flex text-sm font-medium text-foreground hover:text-primary transition-smooth">
+          <Link
+            to="/auth"
+            className="hidden sm:inline-flex text-sm font-medium text-foreground hover:text-primary transition-smooth"
+          >
             Sign in
-          </button>
-          <button className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth">
+          </Link>
+          <Link
+            to="/auth"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth"
+          >
             Get started <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </Link>
         </div>
       </div>
     </header>
