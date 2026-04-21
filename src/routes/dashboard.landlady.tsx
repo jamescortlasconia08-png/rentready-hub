@@ -1,0 +1,269 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  Building2,
+  TrendingUp,
+  CreditCard,
+  Receipt,
+  MessageSquare,
+  Send,
+  LogOut,
+  Plus,
+  Bell,
+  Search,
+  MoreHorizontal,
+} from "lucide-react";
+
+export const Route = createFileRoute("/dashboard/landlady")({
+  head: () => ({ meta: [{ title: "Landlady dashboard — RENT-READY" }] }),
+  component: LandladyDashboard,
+});
+
+const stats = [
+  { label: "Collected this month", value: "$8,420", trend: "+12%", tone: "accent" },
+  { label: "Pending payments", value: "$1,240", trend: "2 units", tone: "primary" },
+  { label: "Occupancy", value: "94%", trend: "15/16 units", tone: "accent" },
+  { label: "Active tenants", value: "15", trend: "across 4 properties", tone: "primary" },
+];
+
+const payments = [
+  { name: "Maya Chen", unit: "Sunset Apt · 3B", amount: "$1,240", date: "Apr 18", status: "Paid" },
+  { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "$980", date: "Apr 17", status: "Paid" },
+  { name: "Aisha Khan", unit: "Maple House · 1C", amount: "$1,100", date: "Apr 20", status: "Pending" },
+  { name: "Liam Müller", unit: "Maple House · 2B", amount: "$1,050", date: "Apr 15", status: "Paid" },
+  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "$1,400", date: "Apr 22", status: "Pending" },
+];
+
+const properties = [
+  { name: "Sunset Apartments", units: 6, occupied: 6, address: "12 Sunset Blvd" },
+  { name: "Maple House", units: 4, occupied: 4, address: "88 Maple St" },
+  { name: "Cedar Loft", units: 6, occupied: 5, address: "203 Cedar Ave" },
+];
+
+function LandladyDashboard() {
+  const navigate = useNavigate();
+  const logout = () => {
+    if (typeof window !== "undefined") localStorage.removeItem("rr_role");
+    navigate({ to: "/" });
+  };
+
+  return (
+    <div className="min-h-screen bg-surface flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-surface-elevated border-r border-border p-5 flex flex-col shrink-0 hidden md:flex">
+        <Link to="/" className="flex items-center gap-2 mb-8">
+          <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center shadow-soft">
+            <Building2 className="w-5 h-5 text-primary-foreground" />
+          </div>
+          <span className="font-display font-bold text-sm tracking-tight">
+            RENT<span className="text-primary">-READY</span>
+          </span>
+        </Link>
+
+        <nav className="space-y-1 text-sm flex-1">
+          {[
+            { icon: TrendingUp, label: "Overview", active: true },
+            { icon: Building2, label: "Properties" },
+            { icon: CreditCard, label: "Payments" },
+            { icon: Receipt, label: "Bills" },
+            { icon: MessageSquare, label: "Messages" },
+          ].map((i) => (
+            <button
+              key={i.label}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth ${
+                i.active
+                  ? "bg-primary text-primary-foreground shadow-soft"
+                  : "text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              <i.icon className="w-4 h-4" />
+              <span className="font-medium">{i.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="border-t border-border pt-4 space-y-2">
+          <div className="flex items-center gap-3 px-2">
+            <div className="w-9 h-9 rounded-full bg-gradient-accent flex items-center justify-center text-sm font-semibold">
+              S
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium truncate">Sarah Owens</div>
+              <div className="text-xs text-muted-foreground">Landlady</div>
+            </div>
+          </div>
+          <button
+            onClick={logout}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-muted transition-smooth"
+          >
+            <LogOut className="w-4 h-4" /> Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar */}
+        <header className="h-16 border-b border-border bg-surface-elevated px-6 flex items-center justify-between gap-4">
+          <div>
+            <div className="text-xs text-muted-foreground">Good morning</div>
+            <h1 className="text-base font-semibold">Welcome back, Sarah 👋</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-muted border border-border w-64">
+              <Search className="w-4 h-4 text-muted-foreground" />
+              <input
+                placeholder="Search tenants, units…"
+                className="bg-transparent outline-none text-sm flex-1"
+              />
+            </div>
+            <button className="w-10 h-10 rounded-lg bg-muted hover:bg-border transition-smooth flex items-center justify-center relative">
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-destructive rounded-full" />
+            </button>
+            <button className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth">
+              <Plus className="w-4 h-4" /> Add bill
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-6 space-y-6 overflow-auto">
+          {/* Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className="bg-surface-elevated border border-border rounded-2xl p-5 shadow-soft"
+              >
+                <div className="text-xs text-muted-foreground">{s.label}</div>
+                <div className="text-2xl font-bold mt-1.5">{s.value}</div>
+                <div
+                  className={`text-xs mt-1 font-medium ${
+                    s.tone === "accent" ? "text-accent" : "text-primary"
+                  }`}
+                >
+                  {s.trend}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-6">
+            {/* Payments table */}
+            <div className="lg:col-span-2 bg-surface-elevated border border-border rounded-2xl shadow-soft overflow-hidden">
+              <div className="flex items-center justify-between p-5 border-b border-border">
+                <div>
+                  <h2 className="font-semibold">Recent payments</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Latest transactions across all properties
+                  </p>
+                </div>
+                <button className="text-xs text-primary font-medium hover:underline">
+                  View all
+                </button>
+              </div>
+              <div className="divide-y divide-border">
+                {payments.map((p) => (
+                  <div key={p.name} className="flex items-center gap-4 px-5 py-3.5">
+                    <div className="w-10 h-10 rounded-full bg-gradient-accent flex items-center justify-center text-sm font-semibold shrink-0">
+                      {p.name[0]}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">{p.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">{p.unit}</div>
+                    </div>
+                    <div className="text-xs text-muted-foreground hidden sm:block">{p.date}</div>
+                    <div className="text-right">
+                      <div className="text-sm font-semibold">{p.amount}</div>
+                      <div
+                        className={`text-xs font-medium ${
+                          p.status === "Paid" ? "text-accent" : "text-muted-foreground"
+                        }`}
+                      >
+                        {p.status}
+                      </div>
+                    </div>
+                    <button className="text-muted-foreground hover:text-foreground">
+                      <MoreHorizontal className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Messages preview */}
+            <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft flex flex-col overflow-hidden">
+              <div className="flex items-center justify-between p-5 border-b border-border">
+                <h2 className="font-semibold">Messages</h2>
+                <MessageSquare className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <div className="flex-1 p-4 space-y-3 min-h-[280px]">
+                <div className="flex gap-2">
+                  <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                    M
+                  </div>
+                  <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
+                    Hi Sarah! Water heater in 3B is acting up — could you take a look?
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-row-reverse">
+                  <div className="w-8 h-8 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                    S
+                  </div>
+                  <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm p-3 text-xs">
+                    Sending a plumber tomorrow at 10am ✓
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                    M
+                  </div>
+                  <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
+                    You're the best 🙌
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 border-t border-border flex items-center gap-2">
+                <input
+                  className="flex-1 bg-muted rounded-full px-4 py-2 text-xs outline-none"
+                  placeholder="Reply to Maya…"
+                />
+                <button className="w-9 h-9 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center shrink-0">
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Properties */}
+          <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft">
+            <div className="flex items-center justify-between p-5 border-b border-border">
+              <h2 className="font-semibold">Your properties</h2>
+              <button className="text-xs inline-flex items-center gap-1 text-primary font-medium hover:underline">
+                <Plus className="w-3.5 h-3.5" /> Add property
+              </button>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
+              {properties.map((p) => (
+                <div
+                  key={p.name}
+                  className="border border-border rounded-xl p-4 hover:border-primary/40 hover:shadow-soft transition-smooth"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                      <Building2 className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-accent/15 text-accent font-medium">
+                      {p.occupied}/{p.units}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold mt-3">{p.name}</h3>
+                  <p className="text-xs text-muted-foreground mt-1">{p.address}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
