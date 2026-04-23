@@ -19,16 +19,16 @@ export const Route = createFileRoute("/dashboard/tenant")({
 });
 
 const bills = [
-  { icon: Home, label: "Rent", amount: "$1,240", due: "May 1", status: "Due soon", tone: "primary" },
-  { icon: Droplets, label: "Water", amount: "$32", due: "May 5", status: "Pending", tone: "muted" },
-  { icon: Zap, label: "Electricity", amount: "$78", due: "Apr 28", status: "Pending", tone: "muted" },
-  { icon: Wifi, label: "Internet", amount: "$45", due: "Apr 12", status: "Paid", tone: "accent" },
+  { icon: Home, label: "Rent", amount: "₱1,240", due: "May 1", status: "Due soon", tone: "primary" },
+  { icon: Droplets, label: "Water", amount: "₱32", due: "May 5", status: "Pending", tone: "muted" },
+  { icon: Zap, label: "Electricity", amount: "₱78", due: "Apr 28", status: "Pending", tone: "muted" },
+  { icon: Wifi, label: "Internet", amount: "₱45", due: "Apr 12", status: "Paid", tone: "accent" },
 ];
 
 const history = [
-  { label: "March rent", amount: "$1,240", date: "Mar 1" },
-  { label: "February rent", amount: "$1,240", date: "Feb 1" },
-  { label: "January rent", amount: "$1,240", date: "Jan 1" },
+  { label: "March rent", amount: "₱1,240", date: "Mar 1" },
+  { label: "February rent", amount: "₱1,240", date: "Feb 1" },
+  { label: "January rent", amount: "₱1,240", date: "Jan 1" },
 ];
 
 function TenantDashboard() {
@@ -87,7 +87,7 @@ function TenantDashboard() {
             </div>
             <div className="bg-primary-foreground/10 backdrop-blur border border-primary-foreground/20 rounded-2xl p-5">
               <div className="text-xs uppercase tracking-wider opacity-80">Total due this month</div>
-              <div className="text-4xl font-bold mt-1">${totalDue.toLocaleString()}</div>
+              <div className="text-4xl font-bold mt-1">₱{totalDue.toLocaleString()}</div>
               <button className="mt-4 w-full py-3 rounded-xl bg-background text-foreground font-medium hover:opacity-95 transition-smooth shadow-soft">
                 Pay all bills
               </button>

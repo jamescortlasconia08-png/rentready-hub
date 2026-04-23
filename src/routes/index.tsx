@@ -149,7 +149,7 @@ function Hero() {
               </div>
               <div>
                 <div className="text-xs text-muted-foreground">Rent received</div>
-                <div className="font-semibold">$1,240.00</div>
+                <div className="font-semibold">₱1,240.00</div>
               </div>
             </div>
             <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
@@ -320,8 +320,8 @@ function DashboardPreview() {
 
               <div className="grid grid-cols-3 gap-4">
                 {[
-                  { label: "Collected", value: "$8,420", trend: "+12%", tone: "accent" },
-                  { label: "Pending", value: "$1,240", trend: "2 units", tone: "primary" },
+                  { label: "Collected", value: "₱8,420", trend: "+12%", tone: "accent" },
+                  { label: "Pending", value: "₱1,240", trend: "2 units", tone: "primary" },
                   { label: "Occupancy", value: "94%", trend: "15/16", tone: "accent" },
                 ].map((s) => (
                   <div key={s.label} className="bg-card rounded-xl p-4 border border-border">
@@ -345,9 +345,9 @@ function DashboardPreview() {
                 </div>
                 <div className="space-y-3">
                   {[
-                    { name: "Maya Chen", unit: "Apt 3B", amount: "$1,240", status: "Paid" },
-                    { name: "Jonas Pérez", unit: "Apt 2A", amount: "$980", status: "Paid" },
-                    { name: "Aisha Khan", unit: "Apt 1C", amount: "$1,100", status: "Pending" },
+                    { name: "Maya Chen", unit: "Apt 3B", amount: "₱1,240", status: "Paid" },
+                    { name: "Jonas Pérez", unit: "Apt 2A", amount: "₱980", status: "Paid" },
+                    { name: "Aisha Khan", unit: "Apt 1C", amount: "₱1,100", status: "Pending" },
                   ].map((p) => (
                     <div key={p.name} className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
