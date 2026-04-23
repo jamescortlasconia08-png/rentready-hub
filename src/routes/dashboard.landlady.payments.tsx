@@ -13,6 +13,8 @@ import {
   ArrowLeft,
   Filter,
   ArrowUpDown,
+  UserPlus,
+  X,
 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/landlady/payments")({
