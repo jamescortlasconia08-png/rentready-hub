@@ -310,9 +310,17 @@ function LandladyDashboard() {
                   </p>
                 </div>
               </div>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-semibold">
-                {overdue.length} unpaid
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-semibold">
+                  {overdue.length} unpaid
+                </span>
+                <Link
+                  to="/dashboard/landlady/payments"
+                  className="text-xs text-primary font-medium hover:underline"
+                >
+                  Open portal →
+                </Link>
+              </div>
             </div>
             <div className="divide-y divide-border">
               {overdue.length === 0 ? (
