@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardTenantRouteImport } from './routes/dashboard.tenant'
 import { Route as DashboardLandladyRouteImport } from './routes/dashboard.landlady'
+import { Route as DashboardLandladyPaymentsRouteImport } from './routes/dashboard.landlady.payments'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -34,38 +35,63 @@ const DashboardLandladyRoute = DashboardLandladyRouteImport.update({
   path: '/dashboard/landlady',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardLandladyPaymentsRoute =
+  DashboardLandladyPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => DashboardLandladyRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/dashboard/landlady': typeof DashboardLandladyRoute
+  '/dashboard/landlady': typeof DashboardLandladyRouteWithChildren
   '/dashboard/tenant': typeof DashboardTenantRoute
+  '/dashboard/landlady/payments': typeof DashboardLandladyPaymentsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/dashboard/landlady': typeof DashboardLandladyRoute
+  '/dashboard/landlady': typeof DashboardLandladyRouteWithChildren
   '/dashboard/tenant': typeof DashboardTenantRoute
+  '/dashboard/landlady/payments': typeof DashboardLandladyPaymentsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/dashboard/landlady': typeof DashboardLandladyRoute
+  '/dashboard/landlady': typeof DashboardLandladyRouteWithChildren
   '/dashboard/tenant': typeof DashboardTenantRoute
+  '/dashboard/landlady/payments': typeof DashboardLandladyPaymentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard/landlady' | '/dashboard/tenant'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard/landlady'
+    | '/dashboard/tenant'
+    | '/dashboard/landlady/payments'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard/landlady' | '/dashboard/tenant'
-  id: '__root__' | '/' | '/auth' | '/dashboard/landlady' | '/dashboard/tenant'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard/landlady'
+    | '/dashboard/tenant'
+    | '/dashboard/landlady/payments'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/dashboard/landlady'
+    | '/dashboard/tenant'
+    | '/dashboard/landlady/payments'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
-  DashboardLandladyRoute: typeof DashboardLandladyRoute
+  DashboardLandladyRoute: typeof DashboardLandladyRouteWithChildren
   DashboardTenantRoute: typeof DashboardTenantRoute
 }
 
@@ -99,13 +125,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLandladyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/landlady/payments': {
+      id: '/dashboard/landlady/payments'
+      path: '/payments'
+      fullPath: '/dashboard/landlady/payments'
+      preLoaderRoute: typeof DashboardLandladyPaymentsRouteImport
+      parentRoute: typeof DashboardLandladyRoute
+    }
   }
 }
+
+interface DashboardLandladyRouteChildren {
+  DashboardLandladyPaymentsRoute: typeof DashboardLandladyPaymentsRoute
+}
+
+const DashboardLandladyRouteChildren: DashboardLandladyRouteChildren = {
+  DashboardLandladyPaymentsRoute: DashboardLandladyPaymentsRoute,
+}
+
+const DashboardLandladyRouteWithChildren =
+  DashboardLandladyRoute._addFileChildren(DashboardLandladyRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
-  DashboardLandladyRoute: DashboardLandladyRoute,
+  DashboardLandladyRoute: DashboardLandladyRouteWithChildren,
   DashboardTenantRoute: DashboardTenantRoute,
 }
 export const routeTree = rootRouteImport
