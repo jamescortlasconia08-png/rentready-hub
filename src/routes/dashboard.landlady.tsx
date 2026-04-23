@@ -28,43 +28,53 @@ const stats = [
   { label: "Active tenants", value: "15", trend: "across 4 properties", tone: "primary" },
 ];
 
-const payments = [
-  { name: "Maya Chen", unit: "Sunset Apt · 3B", amount: "₱1,240", date: "Apr 18", status: "Paid" },
-  { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "₱980", date: "Apr 17", status: "Paid" },
-  { name: "Aisha Khan", unit: "Maple House · 1C", amount: "₱1,100", date: "Apr 20", status: "Pending" },
-  { name: "Liam Müller", unit: "Maple House · 2B", amount: "₱1,050", date: "Apr 15", status: "Paid" },
-  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "₱1,400", date: "Apr 22", status: "Pending" },
+type PaymentStatus = "Paid" | "Pending";
+type Tenant = {
+  name: string;
+  unit: string;
+  amount: string;
+  date: string;
+  status: PaymentStatus;
+  contact: string;
+  email: string;
+};
+
+// Master tenant ledger for the current billing month.
+// Rent is due on the last day of the month; anything still "Pending" past
+// that date is automatically flagged in the overdue portal.
+const tenants: Tenant[] = [
+  { name: "Maya Chen", unit: "Sunset Apt · 3B", amount: "₱1,240", date: "Apr 18", status: "Paid", contact: "+63 917 555 0101", email: "maya.c@mail.com" },
+  { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "₱980", date: "Apr 17", status: "Paid", contact: "+63 917 555 0122", email: "jonas.p@mail.com" },
+  { name: "Aisha Khan", unit: "Maple House · 1C", amount: "₱1,100", date: "Apr 20", status: "Pending", contact: "+63 917 555 0142", email: "aisha.k@mail.com" },
+  { name: "Liam Müller", unit: "Maple House · 2B", amount: "₱1,050", date: "Apr 15", status: "Paid", contact: "+63 917 555 0155", email: "liam.m@mail.com" },
+  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "₱1,400", date: "Apr 22", status: "Pending", contact: "+63 917 555 0188", email: "sofia.r@mail.com" },
+  { name: "Diego Santos", unit: "Cedar Loft · 1B", amount: "₱1,200", date: "Apr 10", status: "Pending", contact: "+63 917 555 0210", email: "diego.s@mail.com" },
 ];
 
-const overdue = [
-  {
-    name: "Aisha Khan",
-    unit: "Maple House · 1C",
-    amount: "₱1,100",
-    due: "Apr 30",
-    daysLate: 3,
-    contact: "+63 917 555 0142",
-    email: "aisha.k@mail.com",
-  },
-  {
-    name: "Sofia Rossi",
-    unit: "Cedar Loft · 4A",
-    amount: "₱1,400",
-    due: "Apr 30",
-    daysLate: 3,
-    contact: "+63 917 555 0188",
-    email: "sofia.r@mail.com",
-  },
-  {
-    name: "Diego Santos",
-    unit: "Cedar Loft · 1B",
-    amount: "₱1,200",
-    due: "Apr 30",
-    daysLate: 7,
-    contact: "+63 917 555 0210",
-    email: "diego.s@mail.com",
-  },
-];
+const payments = tenants;
+
+// End-of-month detection: today vs. last day of the current month.
+// A tenant is overdue only if today is past month-end AND status is "Pending".
+const today = new Date();
+const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+const isPastMonthEnd = today > monthEnd || today.toDateString() === monthEnd.toDateString();
+const dueLabel = monthEnd.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const daysLate = Math.max(
+  0,
+  Math.floor((today.getTime() - monthEnd.getTime()) / (1000 * 60 * 60 * 24)),
+);
+
+const overdue = tenants
+  .filter((t) => t.status === "Pending" && (isPastMonthEnd || daysLate > 0))
+  .map((t) => ({
+    name: t.name,
+    unit: t.unit,
+    amount: t.amount,
+    due: dueLabel,
+    daysLate: daysLate || 1,
+    contact: t.contact,
+    email: t.email,
+  }));
 
 const properties = [
   { name: "Sunset Apartments", units: 6, occupied: 6, address: "12 Sunset Blvd" },
