@@ -275,6 +275,69 @@ function LandladyDashboard() {
             </div>
           </div>
 
+          {/* Overdue portal */}
+          <div className="bg-surface-elevated border border-destructive/30 rounded-2xl shadow-soft overflow-hidden">
+            <div className="flex items-center justify-between p-5 border-b border-border bg-destructive/5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">Overdue payments portal</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Tenants who didn't pay by the end of the month
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-semibold">
+                {overdue.length} unpaid
+              </span>
+            </div>
+            <div className="divide-y divide-border">
+              {overdue.map((o) => (
+                <div
+                  key={o.name}
+                  className="flex flex-wrap items-center gap-4 px-5 py-4 hover:bg-muted/40 transition-smooth"
+                >
+                  <div className="w-10 h-10 rounded-full bg-destructive/15 text-destructive flex items-center justify-center text-sm font-semibold shrink-0">
+                    {o.name[0]}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium truncate">{o.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{o.unit}</div>
+                  </div>
+                  <div className="hidden md:block text-xs">
+                    <div className="text-muted-foreground">Due {o.due}</div>
+                    <div className="text-destructive font-medium">{o.daysLate} days late</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm font-semibold">{o.amount}</div>
+                    <div className="text-xs text-destructive font-medium">Unpaid</div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={`tel:${o.contact}`}
+                      className="w-9 h-9 rounded-lg bg-muted hover:bg-border flex items-center justify-center transition-smooth"
+                      title={`Call ${o.contact}`}
+                    >
+                      <Phone className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={`mailto:${o.email}`}
+                      className="w-9 h-9 rounded-lg bg-muted hover:bg-border flex items-center justify-center transition-smooth"
+                      title={`Email ${o.email}`}
+                    >
+                      <Mail className="w-4 h-4" />
+                    </a>
+                    <button className="px-3 py-2 rounded-lg bg-destructive text-destructive-foreground text-xs font-medium hover:opacity-90 transition-smooth">
+                      Send reminder
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Properties */}
           <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft">
             <div className="flex items-center justify-between p-5 border-b border-border">
