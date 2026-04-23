@@ -19,18 +19,18 @@ export const Route = createFileRoute("/dashboard/landlady")({
 });
 
 const stats = [
-  { label: "Collected this month", value: "$8,420", trend: "+12%", tone: "accent" },
-  { label: "Pending payments", value: "$1,240", trend: "2 units", tone: "primary" },
+  { label: "Collected this month", value: "₱8,420", trend: "+12%", tone: "accent" },
+  { label: "Pending payments", value: "₱1,240", trend: "2 units", tone: "primary" },
   { label: "Occupancy", value: "94%", trend: "15/16 units", tone: "accent" },
   { label: "Active tenants", value: "15", trend: "across 4 properties", tone: "primary" },
 ];
 
 const payments = [
-  { name: "Maya Chen", unit: "Sunset Apt · 3B", amount: "$1,240", date: "Apr 18", status: "Paid" },
-  { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "$980", date: "Apr 17", status: "Paid" },
-  { name: "Aisha Khan", unit: "Maple House · 1C", amount: "$1,100", date: "Apr 20", status: "Pending" },
-  { name: "Liam Müller", unit: "Maple House · 2B", amount: "$1,050", date: "Apr 15", status: "Paid" },
-  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "$1,400", date: "Apr 22", status: "Pending" },
+  { name: "Maya Chen", unit: "Sunset Apt · 3B", amount: "₱1,240", date: "Apr 18", status: "Paid" },
+  { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "₱980", date: "Apr 17", status: "Paid" },
+  { name: "Aisha Khan", unit: "Maple House · 1C", amount: "₱1,100", date: "Apr 20", status: "Pending" },
+  { name: "Liam Müller", unit: "Maple House · 2B", amount: "₱1,050", date: "Apr 15", status: "Paid" },
+  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "₱1,400", date: "Apr 22", status: "Pending" },
 ];
 
 const properties = [
