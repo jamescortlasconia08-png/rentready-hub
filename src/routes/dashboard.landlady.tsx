@@ -104,24 +104,35 @@ function LandladyDashboard() {
 
         <nav className="space-y-1 text-sm flex-1">
           {[
-            { icon: TrendingUp, label: "Overview", active: true },
-            { icon: Building2, label: "Properties" },
-            { icon: CreditCard, label: "Payments" },
-            { icon: Receipt, label: "Bills" },
-            { icon: MessageSquare, label: "Messages" },
-          ].map((i) => (
-            <button
-              key={i.label}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth ${
-                i.active
-                  ? "bg-primary text-primary-foreground shadow-soft"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <i.icon className="w-4 h-4" />
-              <span className="font-medium">{i.label}</span>
-            </button>
-          ))}
+            { icon: TrendingUp, label: "Overview", to: "/dashboard/landlady", active: true },
+            { icon: Building2, label: "Properties", to: null },
+            { icon: CreditCard, label: "Payments", to: "/dashboard/landlady/payments" },
+            { icon: Receipt, label: "Bills", to: null },
+            { icon: MessageSquare, label: "Messages", to: null },
+          ].map((i) =>
+            i.to ? (
+              <Link
+                key={i.label}
+                to={i.to}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth ${
+                  i.active
+                    ? "bg-primary text-primary-foreground shadow-soft"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                <i.icon className="w-4 h-4" />
+                <span className="font-medium">{i.label}</span>
+              </Link>
+            ) : (
+              <button
+                key={i.label}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth text-muted-foreground hover:bg-muted"
+              >
+                <i.icon className="w-4 h-4" />
+                <span className="font-medium">{i.label}</span>
+              </button>
+            ),
+          )}
         </nav>
 
         <div className="border-t border-border pt-4 space-y-2">
