@@ -11,6 +11,9 @@ import {
   Bell,
   Search,
   MoreHorizontal,
+  AlertTriangle,
+  Phone,
+  Mail,
 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/landlady")({
@@ -31,6 +34,36 @@ const payments = [
   { name: "Aisha Khan", unit: "Maple House · 1C", amount: "₱1,100", date: "Apr 20", status: "Pending" },
   { name: "Liam Müller", unit: "Maple House · 2B", amount: "₱1,050", date: "Apr 15", status: "Paid" },
   { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "₱1,400", date: "Apr 22", status: "Pending" },
+];
+
+const overdue = [
+  {
+    name: "Aisha Khan",
+    unit: "Maple House · 1C",
+    amount: "₱1,100",
+    due: "Apr 30",
+    daysLate: 3,
+    contact: "+63 917 555 0142",
+    email: "aisha.k@mail.com",
+  },
+  {
+    name: "Sofia Rossi",
+    unit: "Cedar Loft · 4A",
+    amount: "₱1,400",
+    due: "Apr 30",
+    daysLate: 3,
+    contact: "+63 917 555 0188",
+    email: "sofia.r@mail.com",
+  },
+  {
+    name: "Diego Santos",
+    unit: "Cedar Loft · 1B",
+    amount: "₱1,200",
+    due: "Apr 30",
+    daysLate: 7,
+    contact: "+63 917 555 0210",
+    email: "diego.s@mail.com",
+  },
 ];
 
 const properties = [
