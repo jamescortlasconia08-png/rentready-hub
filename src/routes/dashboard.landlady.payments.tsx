@@ -64,9 +64,15 @@ function OverduePortal() {
     navigate({ to: "/" });
   };
 
+  const [extraOverdue, setExtraOverdue] = useState<typeof baseOverdue>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ name: "", unit: "", property: "Sunset Apartments", amount: "", contact: "", email: "" });
+
+  const allOverdue = useMemo(() => [...baseOverdue, ...extraOverdue], [extraOverdue]);
+
   const properties = useMemo(
-    () => ["All", ...Array.from(new Set(baseOverdue.map((t) => t.property)))],
-    [],
+    () => ["All", ...Array.from(new Set(allOverdue.map((t) => t.property)))],
+    [allOverdue],
   );
   const [propertyFilter, setPropertyFilter] = useState<string>("All");
   const [sortBy, setSortBy] = useState<"daysLate" | "amount" | "name">("daysLate");
@@ -74,16 +80,40 @@ function OverduePortal() {
   const overdue = useMemo(() => {
     const filtered =
       propertyFilter === "All"
-        ? baseOverdue
-        : baseOverdue.filter((t) => t.property === propertyFilter);
+        ? allOverdue
+        : allOverdue.filter((t) => t.property === propertyFilter);
     return [...filtered].sort((a, b) => {
       if (sortBy === "amount") return b.amountValue - a.amountValue;
       if (sortBy === "name") return a.name.localeCompare(b.name);
       return b.daysLate - a.daysLate;
     });
-  }, [propertyFilter, sortBy]);
+  }, [propertyFilter, sortBy, allOverdue]);
 
   const totalDue = overdue.reduce((sum, o) => sum + o.amountValue, 0);
+
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.amount.trim()) return;
+    const numeric = Number(form.amount.replace(/[^\d.]/g, "")) || 0;
+    setExtraOverdue((prev) => [
+      ...prev,
+      {
+        name: form.name.trim(),
+        unit: form.unit.trim() || "—",
+        property: form.property,
+        amount: `₱${numeric.toLocaleString()}`,
+        amountValue: numeric,
+        date: dueLabel,
+        status: "Pending" as PaymentStatus,
+        contact: form.contact.trim(),
+        email: form.email.trim(),
+        due: dueLabel,
+        daysLate,
+      },
+    ]);
+    setForm({ name: "", unit: "", property: "Sunset Apartments", amount: "", contact: "", email: "" });
+    setShowForm(false);
+  };
 
   return (
     <div className="min-h-screen bg-surface flex">
