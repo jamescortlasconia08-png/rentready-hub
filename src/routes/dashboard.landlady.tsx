@@ -47,7 +47,7 @@ const tenants: Tenant[] = [
   { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "₱980", date: "Apr 17", status: "Paid", contact: "+63 917 555 0122", email: "jonas.p@mail.com" },
   { name: "Aisha Khan", unit: "Maple House · 1C", amount: "₱1,100", date: "Apr 20", status: "Pending", contact: "+63 917 555 0142", email: "aisha.k@mail.com" },
   { name: "Liam Müller", unit: "Maple House · 2B", amount: "₱1,050", date: "Apr 15", status: "Paid", contact: "+63 917 555 0155", email: "liam.m@mail.com" },
-  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "₱1,400", date: "Apr 22", status: "Pending", contact: "+63 917 555 0188", email: "sofia.r@mail.com" },
+  { name: "Sofia Rossi", unit: "Cedar Loft · 4A", amount: "₱1,400", date: "Apr 22", status: "Paid", contact: "+63 917 555 0188", email: "sofia.r@mail.com" },
   { name: "Diego Santos", unit: "Cedar Loft · 1B", amount: "₱1,200", date: "Apr 10", status: "Pending", contact: "+63 917 555 0210", email: "diego.s@mail.com" },
 ];
 
