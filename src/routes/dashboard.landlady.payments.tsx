@@ -276,10 +276,77 @@ function OverduePortal() {
                   </p>
                 </div>
               </div>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-semibold">
-                {overdue.length} unpaid
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-semibold">
+                  {overdue.length} unpaid
+                </span>
+                <button
+                  onClick={() => setShowForm((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-destructive text-destructive-foreground text-xs font-medium hover:opacity-90 transition-smooth"
+                >
+                  {showForm ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                  {showForm ? "Cancel" : "Add unpaid"}
+                </button>
+              </div>
             </div>
+            {showForm && (
+              <form
+                onSubmit={handleAdd}
+                className="p-5 border-b border-border bg-muted/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+              >
+                <input
+                  required
+                  placeholder="Tenant name"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  placeholder="Unit (e.g. Sunset Apt · 4C)"
+                  value={form.unit}
+                  onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <select
+                  value={form.property}
+                  onChange={(e) => setForm({ ...form, property: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                >
+                  <option>Sunset Apartments</option>
+                  <option>Maple House</option>
+                  <option>Cedar Loft</option>
+                </select>
+                <input
+                  required
+                  type="number"
+                  placeholder="Amount due (₱)"
+                  value={form.amount}
+                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  placeholder="Phone (optional)"
+                  value={form.contact}
+                  onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  type="email"
+                  placeholder="Email (optional)"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-smooth"
+                  >
+                    <UserPlus className="w-4 h-4" /> Flag as unpaid
+                  </button>
+                </div>
+              </form>
+            )}
             <div className="divide-y divide-border">
               {overdue.length === 0 ? (
                 <div className="px-5 py-12 text-center text-sm text-muted-foreground">
