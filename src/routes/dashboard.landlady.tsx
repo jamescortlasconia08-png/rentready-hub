@@ -272,41 +272,40 @@ function LandladyDashboard() {
                 <h2 className="font-semibold">Messages</h2>
                 <MessageSquare className="w-4 h-4 text-muted-foreground" />
               </div>
-              <div className="flex-1 p-4 space-y-3 min-h-[280px]">
-                <div className="flex gap-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
-                    M
-                  </div>
-                  <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
-                    Hi Sarah! Water heater in 3B is acting up — could you take a look?
-                  </div>
-                </div>
-                <div className="flex gap-2 flex-row-reverse">
-                  <div className="w-8 h-8 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold shrink-0">
-                    S
-                  </div>
-                  <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm p-3 text-xs">
-                    Sending a plumber tomorrow at 10am ✓
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
-                    M
-                  </div>
-                  <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
-                    You're the best 🙌
-                  </div>
-                </div>
+              <div ref={scrollRef} className="flex-1 p-4 space-y-3 min-h-[280px] max-h-[320px] overflow-auto">
+                {messages.map((m) =>
+                  m.from === "tenant" ? (
+                    <div key={m.id} className="flex gap-2">
+                      <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                        M
+                      </div>
+                      <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
+                        {m.text}
+                      </div>
+                    </div>
+                  ) : (
+                    <div key={m.id} className="flex gap-2 flex-row-reverse">
+                      <div className="w-8 h-8 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                        S
+                      </div>
+                      <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm p-3 text-xs">
+                        {m.text}
+                      </div>
+                    </div>
+                  ),
+                )}
               </div>
-              <div className="p-3 border-t border-border flex items-center gap-2">
+              <form onSubmit={handleSend} className="p-3 border-t border-border flex items-center gap-2">
                 <input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
                   className="flex-1 bg-muted rounded-full px-4 py-2 text-xs outline-none"
                   placeholder="Reply to Maya…"
                 />
-                <button className="w-9 h-9 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center shrink-0">
+                <button type="submit" className="w-9 h-9 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center shrink-0">
                   <Send className="w-4 h-4" />
                 </button>
-              </div>
+              </form>
             </div>
           </div>
 
