@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Building2,
   TrendingUp,
@@ -15,7 +15,22 @@ import {
   ArrowUpDown,
   UserPlus,
   X,
+  CalendarX,
+  Loader2,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+type MonthEndUnpaid = {
+  id: string;
+  tenant_name: string;
+  unit: string;
+  property: string;
+  amount_due: number;
+  contact: string | null;
+  email: string | null;
+  month_end_date: string;
+};
 
 export const Route = createFileRoute("/dashboard/landlady/payments")({
   head: () => ({ meta: [{ title: "Overdue payments — RENT-READY" }] }),
@@ -121,6 +136,62 @@ function OverduePortal() {
     setShowForm(false);
   };
 
+  // ===== Month-End Unpaid (Lovable Cloud) =====
+  const [meList, setMeList] = useState<MonthEndUnpaid[]>([]);
+  const [meLoading, setMeLoading] = useState(true);
+  const [meShowForm, setMeShowForm] = useState(false);
+  const [meSubmitting, setMeSubmitting] = useState(false);
+  const [meForm, setMeForm] = useState({
+    tenant_name: "",
+    unit: "",
+    property: "Sunset Apartments",
+    amount_due: "",
+    contact: "",
+    email: "",
+  });
+
+  const fetchMonthEnd = async () => {
+    setMeLoading(true);
+    const { data, error } = await supabase
+      .from("month_end_unpaid")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Failed to load month-end unpaid list");
+    } else {
+      setMeList((data ?? []) as MonthEndUnpaid[]);
+    }
+    setMeLoading(false);
+  };
+
+  useEffect(() => {
+    fetchMonthEnd();
+  }, []);
+
+  const handleMeAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!meForm.tenant_name.trim() || !meForm.amount_due) return;
+    setMeSubmitting(true);
+    const { error } = await supabase.from("month_end_unpaid").insert({
+      tenant_name: meForm.tenant_name.trim(),
+      unit: meForm.unit.trim() || "—",
+      property: meForm.property,
+      amount_due: Number(meForm.amount_due) || 0,
+      contact: meForm.contact.trim() || null,
+      email: meForm.email.trim() || null,
+    });
+    setMeSubmitting(false);
+    if (error) {
+      toast.error("Could not add tenant");
+      return;
+    }
+    toast.success("Tenant flagged as month-end unpaid");
+    setMeForm({ tenant_name: "", unit: "", property: "Sunset Apartments", amount_due: "", contact: "", email: "" });
+    setMeShowForm(false);
+    fetchMonthEnd();
+  };
+
+  const meTotal = meList.reduce((s, t) => s + Number(t.amount_due), 0);
   return (
     <div className="min-h-screen bg-surface flex">
       {/* Sidebar */}
@@ -397,6 +468,152 @@ function OverduePortal() {
                       <button className="px-3 py-2 rounded-lg bg-destructive text-destructive-foreground text-xs font-medium hover:opacity-90 transition-smooth">
                         Send reminder
                       </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* End-of-Month Unpaid Portal (backed by Lovable Cloud) */}
+          <div className="bg-surface-elevated border border-accent/30 rounded-2xl shadow-soft overflow-hidden">
+            <div className="flex items-center justify-between p-5 border-b border-border bg-accent/5 flex-wrap gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-accent/15 text-accent flex items-center justify-center">
+                  <CalendarX className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-semibold">End of month unpaid</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Persistent list of tenants who didn't pay by month-end
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs px-2.5 py-1 rounded-full bg-accent/15 text-accent font-semibold">
+                  {meList.length} unpaid · ₱{meTotal.toLocaleString()}
+                </span>
+                <button
+                  onClick={() => setMeShowForm((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-accent-foreground text-xs font-medium hover:opacity-90 transition-smooth"
+                >
+                  {meShowForm ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                  {meShowForm ? "Cancel" : "Add to portal"}
+                </button>
+              </div>
+            </div>
+
+            {meShowForm && (
+              <form
+                onSubmit={handleMeAdd}
+                className="p-5 border-b border-border bg-muted/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+              >
+                <input
+                  required
+                  placeholder="Tenant name"
+                  value={meForm.tenant_name}
+                  onChange={(e) => setMeForm({ ...meForm, tenant_name: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  placeholder="Unit"
+                  value={meForm.unit}
+                  onChange={(e) => setMeForm({ ...meForm, unit: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <select
+                  value={meForm.property}
+                  onChange={(e) => setMeForm({ ...meForm, property: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                >
+                  <option>Sunset Apartments</option>
+                  <option>Maple House</option>
+                  <option>Cedar Loft</option>
+                </select>
+                <input
+                  required
+                  type="number"
+                  placeholder="Amount due (₱)"
+                  value={meForm.amount_due}
+                  onChange={(e) => setMeForm({ ...meForm, amount_due: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  placeholder="Phone (optional)"
+                  value={meForm.contact}
+                  onChange={(e) => setMeForm({ ...meForm, contact: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <input
+                  type="email"
+                  placeholder="Email (optional)"
+                  value={meForm.email}
+                  onChange={(e) => setMeForm({ ...meForm, email: e.target.value })}
+                  className="px-3 py-2 rounded-lg bg-surface-elevated border border-border text-sm outline-none focus:border-primary"
+                />
+                <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={meSubmitting}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-sm font-medium hover:opacity-90 transition-smooth disabled:opacity-60"
+                  >
+                    {meSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                    Save to portal
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="divide-y divide-border">
+              {meLoading ? (
+                <div className="px-5 py-12 text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" /> Loading…
+                </div>
+              ) : meList.length === 0 ? (
+                <div className="px-5 py-12 text-center text-sm text-muted-foreground">
+                  No tenants in the month-end unpaid portal yet.
+                </div>
+              ) : (
+                meList.map((t) => (
+                  <div
+                    key={t.id}
+                    className="flex flex-wrap items-center gap-4 px-5 py-4 hover:bg-muted/40 transition-smooth"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-accent/15 text-accent flex items-center justify-center text-sm font-semibold shrink-0">
+                      {t.tenant_name[0]}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">{t.tenant_name}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {t.unit} · {t.property}
+                      </div>
+                    </div>
+                    <div className="hidden md:block text-xs text-muted-foreground">
+                      Month-end: {new Date(t.month_end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-semibold">₱{Number(t.amount_due).toLocaleString()}</div>
+                      <div className="text-xs text-accent font-medium">Unpaid</div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {t.contact && (
+                        <a
+                          href={`tel:${t.contact}`}
+                          className="w-9 h-9 rounded-lg bg-muted hover:bg-border flex items-center justify-center transition-smooth"
+                          title={`Call ${t.contact}`}
+                        >
+                          <Phone className="w-4 h-4" />
+                        </a>
+                      )}
+                      {t.email && (
+                        <a
+                          href={`mailto:${t.email}`}
+                          className="w-9 h-9 rounded-lg bg-muted hover:bg-border flex items-center justify-center transition-smooth"
+                          title={`Email ${t.email}`}
+                        >
+                          <Mail className="w-4 h-4" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))
