@@ -40,6 +40,18 @@ function TenantDashboard() {
     navigate({ to: "/" });
   };
 
+  const { messages, send } = useMessages();
+  const [draft, setDraft] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  }, [messages]);
+  const handleSend = (e: FormEvent) => {
+    e.preventDefault();
+    send("tenant", draft);
+    setDraft("");
+  };
+
   const totalDue = 1240 + 32 + 78;
 
   return (
