@@ -234,6 +234,7 @@ function TenantDashboard() {
                 <Send className="w-4 h-4" />
               </button>
             </form>
+          </div>
         </div>
       </main>
     </div>
