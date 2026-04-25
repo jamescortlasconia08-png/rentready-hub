@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   Building2,
   Receipt,
@@ -76,6 +77,7 @@ function TenantDashboard() {
               <div className="text-xs text-muted-foreground">Tenant</div>
             </div>
           </div>
+          <LanguageSwitcher />
           <button
             onClick={logout}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-smooth"

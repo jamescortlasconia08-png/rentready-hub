@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   Building2,
   TrendingUp,
@@ -191,6 +192,7 @@ function LandladyDashboard() {
             <button className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth">
               <Plus className="w-4 h-4" /> Add bill
             </button>
+            <LanguageSwitcher />
             <button
               onClick={logout}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-muted hover:bg-border text-sm font-medium transition-smooth"
