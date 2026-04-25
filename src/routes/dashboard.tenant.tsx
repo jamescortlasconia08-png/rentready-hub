@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   Building2,
   Receipt,
