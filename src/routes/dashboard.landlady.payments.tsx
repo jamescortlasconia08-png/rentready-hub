@@ -42,6 +42,12 @@ const tenants: Tenant[] = [
   { name: "Liam Müller", unit: "Maple House · 2B", property: "Maple House", amount: "₱1,050", amountValue: 1050, date: "Apr 15", status: "Paid", contact: "+63 917 555 0155", email: "liam.m@mail.com" },
   { name: "Sofia Rossi", unit: "Cedar Loft · 4A", property: "Cedar Loft", amount: "₱1,400", amountValue: 1400, date: "Apr 22", status: "Paid", contact: "+63 917 555 0188", email: "sofia.r@mail.com" },
   { name: "Diego Santos", unit: "Cedar Loft · 1B", property: "Cedar Loft", amount: "₱1,200", amountValue: 1200, date: "Apr 10", status: "Pending", contact: "+63 917 555 0210", email: "diego.s@mail.com" },
+  { name: "Noah Reyes", unit: "Sunset Apt · 4D", property: "Sunset Apartments", amount: "₱1,350", amountValue: 1350, date: "Apr 05", status: "Pending", contact: "+63 917 555 0233", email: "noah.r@mail.com" },
+  { name: "Priya Nair", unit: "Maple House · 3A", property: "Maple House", amount: "₱1,150", amountValue: 1150, date: "Apr 08", status: "Pending", contact: "+63 917 555 0244", email: "priya.n@mail.com" },
+  { name: "Marco Dela Cruz", unit: "Cedar Loft · 2C", property: "Cedar Loft", amount: "₱1,500", amountValue: 1500, date: "Apr 02", status: "Pending", contact: "+63 917 555 0255", email: "marco.d@mail.com" },
+  { name: "Hana Tanaka", unit: "Sunset Apt · 1A", property: "Sunset Apartments", amount: "₱1,080", amountValue: 1080, date: "Apr 12", status: "Pending", contact: "+63 917 555 0266", email: "hana.t@mail.com" },
+  { name: "Ethan Cruz", unit: "Maple House · 2D", property: "Maple House", amount: "₱995", amountValue: 995, date: "Apr 14", status: "Pending", contact: "+63 917 555 0277", email: "ethan.c@mail.com" },
+  { name: "Layla Ahmed", unit: "Cedar Loft · 3B", property: "Cedar Loft", amount: "₱1,420", amountValue: 1420, date: "Apr 06", status: "Pending", contact: "+63 917 555 0288", email: "layla.a@mail.com" },
 ];
 
 const today = new Date();
