@@ -14,6 +14,8 @@ import {
   Send,
 } from "lucide-react";
 import heroImage from "@/assets/hero-landlady.jpg";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -49,6 +51,7 @@ function Index() {
 }
 
 function Header() {
+  const { t } = useLanguage();
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -61,22 +64,23 @@ function Header() {
           </span>
         </div>
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <a href="#features" className="hover:text-foreground transition-smooth">Features</a>
-          <a href="#dashboard" className="hover:text-foreground transition-smooth">Dashboard</a>
-          <a href="#how" className="hover:text-foreground transition-smooth">How it works</a>
+          <a href="#features" className="hover:text-foreground transition-smooth">{t("nav.features")}</a>
+          <a href="#dashboard" className="hover:text-foreground transition-smooth">{t("nav.dashboard")}</a>
+          <a href="#how" className="hover:text-foreground transition-smooth">{t("nav.how")}</a>
         </nav>
         <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <Link
             to="/auth"
             className="hidden sm:inline-flex text-sm font-medium text-foreground hover:text-primary transition-smooth"
           >
-            Sign in
+            {t("nav.signin")}
           </Link>
           <Link
             to="/auth"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth"
           >
-            Get started <ArrowRight className="w-3.5 h-3.5" />
+            {t("nav.getstarted")} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
@@ -85,6 +89,7 @@ function Header() {
 }
 
 function Hero() {
+  const { t } = useLanguage();
   return (
     <section className="relative overflow-hidden bg-gradient-hero">
       <div className="absolute inset-0 opacity-40 pointer-events-none">
@@ -96,36 +101,35 @@ function Hero() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-elevated border border-border shadow-soft mb-6">
             <Sparkles className="w-3.5 h-3.5 text-accent" />
-            <span className="text-xs font-medium">Smart property management</span>
+            <span className="text-xs font-medium">{t("hero.badge")}</span>
           </div>
 
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
-            All your rentals.
+            {t("hero.title1")}
             <br />
             <span className="bg-gradient-to-r from-primary via-primary-glow to-accent bg-clip-text text-transparent">
-              One smart system.
+              {t("hero.title2")}
             </span>
           </h1>
 
           <p className="mt-6 text-lg text-muted-foreground max-w-lg leading-relaxed">
-            RENT-READY replaces scattered paper logs and chat threads with a single transparent hub
-            for payments, utilities, and tenant communication.
+            {t("hero.subtitle")}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-primary text-primary-foreground font-medium shadow-elegant hover:shadow-glow transition-smooth">
-              Start free trial <ArrowRight className="w-4 h-4" />
+              {t("hero.cta.trial")} <ArrowRight className="w-4 h-4" />
             </button>
             <button className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-surface-elevated border border-border font-medium hover:border-primary/40 transition-smooth">
-              See live demo
+              {t("hero.cta.demo")}
             </button>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
-            {["No setup fees", "Cancel anytime", "GDPR compliant"].map((t) => (
-              <div key={t} className="flex items-center gap-1.5">
+            {[t("hero.bullet.nofees"), t("hero.bullet.cancel"), t("hero.bullet.gdpr")].map((b) => (
+              <div key={b} className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-accent" />
-                {t}
+                {b}
               </div>
             ))}
           </div>
