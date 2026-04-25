@@ -76,6 +76,7 @@ function TenantDashboard() {
               <div className="text-xs text-muted-foreground">Tenant</div>
             </div>
           </div>
+          <LanguageSwitcher />
           <button
             onClick={logout}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-smooth"
