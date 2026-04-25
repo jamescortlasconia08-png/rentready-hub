@@ -136,6 +136,62 @@ function OverduePortal() {
     setShowForm(false);
   };
 
+  // ===== Month-End Unpaid (Lovable Cloud) =====
+  const [meList, setMeList] = useState<MonthEndUnpaid[]>([]);
+  const [meLoading, setMeLoading] = useState(true);
+  const [meShowForm, setMeShowForm] = useState(false);
+  const [meSubmitting, setMeSubmitting] = useState(false);
+  const [meForm, setMeForm] = useState({
+    tenant_name: "",
+    unit: "",
+    property: "Sunset Apartments",
+    amount_due: "",
+    contact: "",
+    email: "",
+  });
+
+  const fetchMonthEnd = async () => {
+    setMeLoading(true);
+    const { data, error } = await supabase
+      .from("month_end_unpaid")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Failed to load month-end unpaid list");
+    } else {
+      setMeList((data ?? []) as MonthEndUnpaid[]);
+    }
+    setMeLoading(false);
+  };
+
+  useEffect(() => {
+    fetchMonthEnd();
+  }, []);
+
+  const handleMeAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!meForm.tenant_name.trim() || !meForm.amount_due) return;
+    setMeSubmitting(true);
+    const { error } = await supabase.from("month_end_unpaid").insert({
+      tenant_name: meForm.tenant_name.trim(),
+      unit: meForm.unit.trim() || "—",
+      property: meForm.property,
+      amount_due: Number(meForm.amount_due) || 0,
+      contact: meForm.contact.trim() || null,
+      email: meForm.email.trim() || null,
+    });
+    setMeSubmitting(false);
+    if (error) {
+      toast.error("Could not add tenant");
+      return;
+    }
+    toast.success("Tenant flagged as month-end unpaid");
+    setMeForm({ tenant_name: "", unit: "", property: "Sunset Apartments", amount_due: "", contact: "", email: "" });
+    setMeShowForm(false);
+    fetchMonthEnd();
+  };
+
+  const meTotal = meList.reduce((s, t) => s + Number(t.amount_due), 0);
   return (
     <div className="min-h-screen bg-surface flex">
       {/* Sidebar */}
