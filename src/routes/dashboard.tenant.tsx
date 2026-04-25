@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Building2,
   Receipt,
@@ -12,6 +13,7 @@ import {
   Wifi,
   Calendar,
 } from "lucide-react";
+import { useMessages } from "@/hooks/use-messages";
 
 export const Route = createFileRoute("/dashboard/tenant")({
   head: () => ({ meta: [{ title: "My rental — RENT-READY" }] }),
