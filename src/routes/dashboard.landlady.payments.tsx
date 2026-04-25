@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Building2,
   TrendingUp,
@@ -15,7 +15,22 @@ import {
   ArrowUpDown,
   UserPlus,
   X,
+  CalendarX,
+  Loader2,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+type MonthEndUnpaid = {
+  id: string;
+  tenant_name: string;
+  unit: string;
+  property: string;
+  amount_due: number;
+  contact: string | null;
+  email: string | null;
+  month_end_date: string;
+};
 
 export const Route = createFileRoute("/dashboard/landlady/payments")({
   head: () => ({ meta: [{ title: "Overdue payments — RENT-READY" }] }),
