@@ -14,7 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      month_end_unpaid: {
+        Row: {
+          amount_due: number
+          contact: string | null
+          created_at: string
+          email: string | null
+          id: string
+          month_end_date: string
+          property: string
+          tenant_name: string
+          unit: string
+        }
+        Insert: {
+          amount_due: number
+          contact?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          month_end_date?: string
+          property: string
+          tenant_name: string
+          unit: string
+        }
+        Update: {
+          amount_due?: number
+          contact?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          month_end_date?: string
+          property?: string
+          tenant_name?: string
+          unit?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
