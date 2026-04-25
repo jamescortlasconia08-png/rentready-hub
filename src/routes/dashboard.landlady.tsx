@@ -91,6 +91,18 @@ function LandladyDashboard() {
     navigate({ to: "/" });
   };
 
+  const { messages, send } = useMessages();
+  const [draft, setDraft] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  }, [messages]);
+  const handleSend = (e: FormEvent) => {
+    e.preventDefault();
+    send("landlady", draft);
+    setDraft("");
+  };
+
   return (
     <div className="min-h-screen bg-surface flex">
       {/* Sidebar */}
