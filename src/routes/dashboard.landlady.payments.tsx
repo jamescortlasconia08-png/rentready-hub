@@ -172,6 +172,12 @@ function OverduePortal() {
     e.preventDefault();
     if (!meForm.tenant_name.trim() || !meForm.amount_due) return;
     setMeSubmitting(true);
+    const { data: userData, error: userErr } = await supabase.auth.getUser();
+    if (userErr || !userData.user) {
+      setMeSubmitting(false);
+      toast.error("You must be signed in to add tenants");
+      return;
+    }
     const { error } = await supabase.from("month_end_unpaid").insert({
       tenant_name: meForm.tenant_name.trim(),
       unit: meForm.unit.trim() || "—",
@@ -179,6 +185,7 @@ function OverduePortal() {
       amount_due: Number(meForm.amount_due) || 0,
       contact: meForm.contact.trim() || null,
       email: meForm.email.trim() || null,
+      user_id: userData.user.id,
     });
     setMeSubmitting(false);
     if (error) {

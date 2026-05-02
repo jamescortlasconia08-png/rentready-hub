@@ -25,6 +25,7 @@ export type Database = {
           property: string
           tenant_name: string
           unit: string
+          user_id: string
         }
         Insert: {
           amount_due: number
@@ -36,6 +37,7 @@ export type Database = {
           property: string
           tenant_name: string
           unit: string
+          user_id: string
         }
         Update: {
           amount_due?: number
@@ -47,6 +49,7 @@ export type Database = {
           property?: string
           tenant_name?: string
           unit?: string
+          user_id?: string
         }
         Relationships: []
       }
