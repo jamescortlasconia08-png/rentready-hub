@@ -1,11 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import {
   Building2,
-  TrendingUp,
-  CreditCard,
-  Receipt,
   MessageSquare,
   Send,
   LogOut,
@@ -16,14 +13,28 @@ import {
   AlertTriangle,
   Phone,
   Mail,
+  Receipt,
+  X,
 } from "lucide-react";
 import { useMessages } from "@/hooks/use-messages";
 import { LandladySidebar } from "@/components/landlady-sidebar";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/landlady")({
   head: () => ({ meta: [{ title: "Landlady dashboard — RENT-READY" }] }),
   component: LandladyDashboard,
 });
+
+type Bill = {
+  id: string;
+  title: string;
+  property: string;
+  amount: number;
+  dueDate: string;
+  paid: boolean;
+};
+
+const BILLS_STORAGE = "rr_bills";
 
 const stats = [
   { label: "Collected this month", value: "₱8,420", trend: "+12%", tone: "accent" },
@@ -43,9 +54,6 @@ type Tenant = {
   email: string;
 };
 
-// Master tenant ledger for the current billing month.
-// Rent is due on the last day of the month; anything still "Pending" past
-// that date is automatically flagged in the overdue portal.
 const tenants: Tenant[] = [
   { name: "Maya Chen", unit: "Sunset Apt · 3B", amount: "₱1,240", date: "Apr 18", status: "Paid", contact: "+63 917 555 0101", email: "maya.c@mail.com" },
   { name: "Jonas Pérez", unit: "Sunset Apt · 2A", amount: "₱980", date: "Apr 17", status: "Paid", contact: "+63 917 555 0122", email: "jonas.p@mail.com" },
@@ -55,10 +63,6 @@ const tenants: Tenant[] = [
   { name: "Diego Santos", unit: "Cedar Loft · 1B", amount: "₱1,200", date: "Apr 10", status: "Pending", contact: "+63 917 555 0210", email: "diego.s@mail.com" },
 ];
 
-const payments = tenants;
-
-// End-of-month detection: today vs. last day of the current month.
-// A tenant is overdue only if today is past month-end AND status is "Pending".
 const today = new Date();
 const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 const isPastMonthEnd = today > monthEnd || today.toDateString() === monthEnd.toDateString();
@@ -105,6 +109,85 @@ function LandladyDashboard() {
     setDraft("");
   };
 
+  // ===== Bills (shared with /dashboard/landlady/bills via localStorage) =====
+  const [bills, setBills] = useState<Bill[]>([]);
+  const [showBillForm, setShowBillForm] = useState(false);
+  const [billForm, setBillForm] = useState({
+    title: "",
+    property: "Sunset Apartments",
+    amount: "",
+    dueDate: "",
+  });
+
+  const loadBills = () => {
+    if (typeof window === "undefined") return;
+    const raw = localStorage.getItem(BILLS_STORAGE);
+    if (raw) {
+      try {
+        setBills(JSON.parse(raw));
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
+  useEffect(() => {
+    loadBills();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === BILLS_STORAGE) loadBills();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const handleAddBill = (e: FormEvent) => {
+    e.preventDefault();
+    if (!billForm.title.trim() || !billForm.amount || !billForm.dueDate) return;
+    const next: Bill[] = [
+      {
+        id: crypto.randomUUID(),
+        title: billForm.title.trim(),
+        property: billForm.property,
+        amount: Number(billForm.amount) || 0,
+        dueDate: billForm.dueDate,
+        paid: false,
+      },
+      ...bills,
+    ];
+    setBills(next);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(BILLS_STORAGE, JSON.stringify(next));
+    }
+    setBillForm({ title: "", property: "Sunset Apartments", amount: "", dueDate: "" });
+    setShowBillForm(false);
+    toast.success("Bill added — showing in recent activity");
+  };
+
+  // Merge bills + tenant payments into a unified recent activity feed
+  const recentFeed = useMemo(() => {
+    const tenantRows = tenants.map((t) => ({
+      kind: "payment" as const,
+      key: `t-${t.name}`,
+      title: t.name,
+      subtitle: t.unit,
+      date: t.date,
+      sortDate: 0,
+      amount: t.amount,
+      status: t.status,
+    }));
+    const billRows = bills.map((b) => ({
+      kind: "bill" as const,
+      key: `b-${b.id}`,
+      title: b.title,
+      subtitle: b.property,
+      date: new Date(b.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      sortDate: new Date(b.dueDate).getTime(),
+      amount: `₱${b.amount.toLocaleString()}`,
+      status: b.paid ? ("Paid" as const) : ("Pending" as const),
+    }));
+    return [...billRows, ...tenantRows].sort((a, b) => b.sortDate - a.sortDate);
+  }, [bills]);
+
   return (
     <div className="min-h-screen bg-surface flex">
       <LandladySidebar />
@@ -129,8 +212,12 @@ function LandladyDashboard() {
               <Bell className="w-4 h-4" />
               <span className="absolute top-2 right-2 w-2 h-2 bg-destructive rounded-full" />
             </button>
-            <button className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth">
-              <Plus className="w-4 h-4" /> Add bill
+            <button
+              onClick={() => setShowBillForm((v) => !v)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-smooth"
+            >
+              {showBillForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              {showBillForm ? "Close" : "Add bill"}
             </button>
             <LanguageSwitcher />
             <button
@@ -145,6 +232,54 @@ function LandladyDashboard() {
         </header>
 
         <main className="flex-1 p-6 space-y-6 overflow-auto">
+          {/* Add bill form */}
+          {showBillForm && (
+            <form
+              onSubmit={handleAddBill}
+              className="bg-surface-elevated border border-border rounded-2xl shadow-soft p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+            >
+              <input
+                required
+                placeholder="Bill title (e.g. Electricity)"
+                value={billForm.title}
+                onChange={(e) => setBillForm({ ...billForm, title: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-muted border border-border text-sm outline-none focus:border-primary"
+              />
+              <select
+                value={billForm.property}
+                onChange={(e) => setBillForm({ ...billForm, property: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-muted border border-border text-sm outline-none focus:border-primary"
+              >
+                <option>Sunset Apartments</option>
+                <option>Maple House</option>
+                <option>Cedar Loft</option>
+              </select>
+              <input
+                required
+                type="number"
+                placeholder="Amount (₱)"
+                value={billForm.amount}
+                onChange={(e) => setBillForm({ ...billForm, amount: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-muted border border-border text-sm outline-none focus:border-primary"
+              />
+              <input
+                required
+                type="date"
+                value={billForm.dueDate}
+                onChange={(e) => setBillForm({ ...billForm, dueDate: e.target.value })}
+                className="px-3 py-2 rounded-lg bg-muted border border-border text-sm outline-none focus:border-primary"
+              />
+              <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
+                >
+                  <Plus className="w-4 h-4" /> Save bill
+                </button>
+              </div>
+            </form>
+          )}
+
           {/* Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {stats.map((s) => (
@@ -166,28 +301,44 @@ function LandladyDashboard() {
           </div>
 
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Payments table */}
+            {/* Recent activity (bills + payments) */}
             <div className="lg:col-span-2 bg-surface-elevated border border-border rounded-2xl shadow-soft overflow-hidden">
               <div className="flex items-center justify-between p-5 border-b border-border">
                 <div>
                   <h2 className="font-semibold">Recent payments</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Latest transactions across all properties
+                    Tenant payments and newly added bills
                   </p>
                 </div>
-                <button className="text-xs text-primary font-medium hover:underline">
+                <Link
+                  to="/dashboard/landlady/bills"
+                  className="text-xs text-primary font-medium hover:underline"
+                >
                   View all
-                </button>
+                </Link>
               </div>
-              <div className="divide-y divide-border">
-                {payments.map((p) => (
-                  <div key={p.name} className="flex items-center gap-4 px-5 py-3.5">
-                    <div className="w-10 h-10 rounded-full bg-gradient-accent flex items-center justify-center text-sm font-semibold shrink-0">
-                      {p.name[0]}
+              <div className="divide-y divide-border max-h-[420px] overflow-auto">
+                {recentFeed.map((p) => (
+                  <div key={p.key} className="flex items-center gap-4 px-5 py-3.5">
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shrink-0 ${
+                        p.kind === "bill"
+                          ? "bg-primary/15 text-primary"
+                          : "bg-gradient-accent"
+                      }`}
+                    >
+                      {p.kind === "bill" ? <Receipt className="w-4 h-4" /> : p.title[0]}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">{p.name}</div>
-                      <div className="text-xs text-muted-foreground truncate">{p.unit}</div>
+                      <div className="text-sm font-medium truncate flex items-center gap-2">
+                        {p.title}
+                        {p.kind === "bill" && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">
+                            BILL
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">{p.subtitle}</div>
                     </div>
                     <div className="text-xs text-muted-foreground hidden sm:block">{p.date}</div>
                     <div className="text-right">
@@ -332,9 +483,12 @@ function LandladyDashboard() {
           <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft">
             <div className="flex items-center justify-between p-5 border-b border-border">
               <h2 className="font-semibold">Your properties</h2>
-              <button className="text-xs inline-flex items-center gap-1 text-primary font-medium hover:underline">
+              <Link
+                to="/dashboard/landlady/properties"
+                className="text-xs inline-flex items-center gap-1 text-primary font-medium hover:underline"
+              >
                 <Plus className="w-3.5 h-3.5" /> Add property
-              </button>
+              </Link>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
               {properties.map((p) => (
