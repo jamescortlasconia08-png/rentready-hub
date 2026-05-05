@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { LandladySidebar } from "@/components/landlady-sidebar";
 
 type MonthEndUnpaid = {
   id: string;
@@ -201,64 +202,7 @@ function OverduePortal() {
   const meTotal = meList.reduce((s, t) => s + Number(t.amount_due), 0);
   return (
     <div className="min-h-screen bg-surface flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-surface-elevated border-r border-border p-5 flex flex-col shrink-0 hidden md:flex">
-        <Link to="/" className="flex items-center gap-2 mb-8">
-          <div className="w-9 h-9 rounded-xl bg-gradient-primary flex items-center justify-center shadow-soft">
-            <Building2 className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <span className="font-display font-bold text-sm tracking-tight">
-            RENT<span className="text-primary">-READY</span>
-          </span>
-        </Link>
-
-        <nav className="space-y-1 text-sm flex-1">
-          <Link
-            to="/dashboard/landlady"
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth text-muted-foreground hover:bg-muted"
-          >
-            <TrendingUp className="w-4 h-4" />
-            <span className="font-medium">Overview</span>
-          </Link>
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth text-muted-foreground hover:bg-muted">
-            <Building2 className="w-4 h-4" />
-            <span className="font-medium">Properties</span>
-          </button>
-          <Link
-            to="/dashboard/landlady/payments"
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth bg-primary text-primary-foreground shadow-soft"
-          >
-            <CreditCard className="w-4 h-4" />
-            <span className="font-medium">Payments</span>
-          </Link>
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth text-muted-foreground hover:bg-muted">
-            <Receipt className="w-4 h-4" />
-            <span className="font-medium">Bills</span>
-          </button>
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-smooth text-muted-foreground hover:bg-muted">
-            <MessageSquare className="w-4 h-4" />
-            <span className="font-medium">Messages</span>
-          </button>
-        </nav>
-
-        <div className="border-t border-border pt-4 space-y-2">
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-9 h-9 rounded-full bg-gradient-accent flex items-center justify-center text-sm font-semibold">
-              S
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium truncate">Sarah Owens</div>
-              <div className="text-xs text-muted-foreground">Landlady</div>
-            </div>
-          </div>
-          <button
-            onClick={logout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-muted transition-smooth"
-          >
-            <LogOut className="w-4 h-4" /> Sign out
-          </button>
-        </div>
-      </aside>
+      <LandladySidebar />
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
