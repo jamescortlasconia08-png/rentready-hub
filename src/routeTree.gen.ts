@@ -13,7 +13,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardTenantRouteImport } from './routes/dashboard.tenant'
 import { Route as DashboardLandladyRouteImport } from './routes/dashboard.landlady'
+import { Route as DashboardLandladyPropertiesRouteImport } from './routes/dashboard.landlady.properties'
 import { Route as DashboardLandladyPaymentsRouteImport } from './routes/dashboard.landlady.payments'
+import { Route as DashboardLandladyMessagesRouteImport } from './routes/dashboard.landlady.messages'
+import { Route as DashboardLandladyBillsRouteImport } from './routes/dashboard.landlady.bills'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -35,26 +38,49 @@ const DashboardLandladyRoute = DashboardLandladyRouteImport.update({
   path: '/dashboard/landlady',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardLandladyPropertiesRoute =
+  DashboardLandladyPropertiesRouteImport.update({
+    id: '/properties',
+    path: '/properties',
+    getParentRoute: () => DashboardLandladyRoute,
+  } as any)
 const DashboardLandladyPaymentsRoute =
   DashboardLandladyPaymentsRouteImport.update({
     id: '/payments',
     path: '/payments',
     getParentRoute: () => DashboardLandladyRoute,
   } as any)
+const DashboardLandladyMessagesRoute =
+  DashboardLandladyMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => DashboardLandladyRoute,
+  } as any)
+const DashboardLandladyBillsRoute = DashboardLandladyBillsRouteImport.update({
+  id: '/bills',
+  path: '/bills',
+  getParentRoute: () => DashboardLandladyRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard/landlady': typeof DashboardLandladyRouteWithChildren
   '/dashboard/tenant': typeof DashboardTenantRoute
+  '/dashboard/landlady/bills': typeof DashboardLandladyBillsRoute
+  '/dashboard/landlady/messages': typeof DashboardLandladyMessagesRoute
   '/dashboard/landlady/payments': typeof DashboardLandladyPaymentsRoute
+  '/dashboard/landlady/properties': typeof DashboardLandladyPropertiesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard/landlady': typeof DashboardLandladyRouteWithChildren
   '/dashboard/tenant': typeof DashboardTenantRoute
+  '/dashboard/landlady/bills': typeof DashboardLandladyBillsRoute
+  '/dashboard/landlady/messages': typeof DashboardLandladyMessagesRoute
   '/dashboard/landlady/payments': typeof DashboardLandladyPaymentsRoute
+  '/dashboard/landlady/properties': typeof DashboardLandladyPropertiesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,7 +88,10 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard/landlady': typeof DashboardLandladyRouteWithChildren
   '/dashboard/tenant': typeof DashboardTenantRoute
+  '/dashboard/landlady/bills': typeof DashboardLandladyBillsRoute
+  '/dashboard/landlady/messages': typeof DashboardLandladyMessagesRoute
   '/dashboard/landlady/payments': typeof DashboardLandladyPaymentsRoute
+  '/dashboard/landlady/properties': typeof DashboardLandladyPropertiesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -71,21 +100,30 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard/landlady'
     | '/dashboard/tenant'
+    | '/dashboard/landlady/bills'
+    | '/dashboard/landlady/messages'
     | '/dashboard/landlady/payments'
+    | '/dashboard/landlady/properties'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/dashboard/landlady'
     | '/dashboard/tenant'
+    | '/dashboard/landlady/bills'
+    | '/dashboard/landlady/messages'
     | '/dashboard/landlady/payments'
+    | '/dashboard/landlady/properties'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/dashboard/landlady'
     | '/dashboard/tenant'
+    | '/dashboard/landlady/bills'
+    | '/dashboard/landlady/messages'
     | '/dashboard/landlady/payments'
+    | '/dashboard/landlady/properties'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -125,6 +163,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLandladyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/landlady/properties': {
+      id: '/dashboard/landlady/properties'
+      path: '/properties'
+      fullPath: '/dashboard/landlady/properties'
+      preLoaderRoute: typeof DashboardLandladyPropertiesRouteImport
+      parentRoute: typeof DashboardLandladyRoute
+    }
     '/dashboard/landlady/payments': {
       id: '/dashboard/landlady/payments'
       path: '/payments'
@@ -132,15 +177,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLandladyPaymentsRouteImport
       parentRoute: typeof DashboardLandladyRoute
     }
+    '/dashboard/landlady/messages': {
+      id: '/dashboard/landlady/messages'
+      path: '/messages'
+      fullPath: '/dashboard/landlady/messages'
+      preLoaderRoute: typeof DashboardLandladyMessagesRouteImport
+      parentRoute: typeof DashboardLandladyRoute
+    }
+    '/dashboard/landlady/bills': {
+      id: '/dashboard/landlady/bills'
+      path: '/bills'
+      fullPath: '/dashboard/landlady/bills'
+      preLoaderRoute: typeof DashboardLandladyBillsRouteImport
+      parentRoute: typeof DashboardLandladyRoute
+    }
   }
 }
 
 interface DashboardLandladyRouteChildren {
+  DashboardLandladyBillsRoute: typeof DashboardLandladyBillsRoute
+  DashboardLandladyMessagesRoute: typeof DashboardLandladyMessagesRoute
   DashboardLandladyPaymentsRoute: typeof DashboardLandladyPaymentsRoute
+  DashboardLandladyPropertiesRoute: typeof DashboardLandladyPropertiesRoute
 }
 
 const DashboardLandladyRouteChildren: DashboardLandladyRouteChildren = {
+  DashboardLandladyBillsRoute: DashboardLandladyBillsRoute,
+  DashboardLandladyMessagesRoute: DashboardLandladyMessagesRoute,
   DashboardLandladyPaymentsRoute: DashboardLandladyPaymentsRoute,
+  DashboardLandladyPropertiesRoute: DashboardLandladyPropertiesRoute,
 }
 
 const DashboardLandladyRouteWithChildren =
@@ -155,3 +220,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
