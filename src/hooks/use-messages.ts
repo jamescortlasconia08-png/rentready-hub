@@ -2,33 +2,21 @@ import { useEffect, useState, useCallback } from "react";
 
 export type ChatMessage = {
   id: string;
+  tenantId: string;
   from: "tenant" | "landlady";
   text: string;
   ts: number;
 };
 
-const STORAGE_KEY = "rr_messages";
+const STORAGE_KEY = "rr_messages_v2";
 const EVENT_NAME = "rr_messages_updated";
 
 const seed: ChatMessage[] = [
-  {
-    id: "s1",
-    from: "landlady",
-    text: "Hi Maya — your April rent has been received, thank you!",
-    ts: Date.now() - 1000 * 60 * 60 * 3,
-  },
-  {
-    id: "s2",
-    from: "tenant",
-    text: "Thanks! Quick question — water heater in the kitchen is making a noise.",
-    ts: Date.now() - 1000 * 60 * 60 * 2,
-  },
-  {
-    id: "s3",
-    from: "landlady",
-    text: "Sending a plumber tomorrow at 10am ✓",
-    ts: Date.now() - 1000 * 60 * 60,
-  },
+  { id: "s1", tenantId: "maya", from: "landlady", text: "Hi Maya — your April rent has been received, thank you!", ts: Date.now() - 1000 * 60 * 60 * 3 },
+  { id: "s2", tenantId: "maya", from: "tenant", text: "Thanks! Quick question — water heater in the kitchen is making a noise.", ts: Date.now() - 1000 * 60 * 60 * 2 },
+  { id: "s3", tenantId: "maya", from: "landlady", text: "Sending a plumber tomorrow at 10am ✓", ts: Date.now() - 1000 * 60 * 60 },
+  { id: "s4", tenantId: "jonas", from: "tenant", text: "Hi Sarah, can I drop the rent off Friday?", ts: Date.now() - 1000 * 60 * 50 },
+  { id: "s5", tenantId: "aisha", from: "tenant", text: "Reminder: my lease renewal is next month.", ts: Date.now() - 1000 * 60 * 30 },
 ];
 
 function read(): ChatMessage[] {
@@ -51,7 +39,7 @@ function write(messages: ChatMessage[]) {
   window.dispatchEvent(new CustomEvent(EVENT_NAME));
 }
 
-export function useMessages() {
+export function useMessages(tenantId?: string) {
   const [messages, setMessages] = useState<ChatMessage[]>(seed);
 
   useEffect(() => {
@@ -65,16 +53,21 @@ export function useMessages() {
     };
   }, []);
 
-  const send = useCallback((from: ChatMessage["from"], text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    const next = [
-      ...read(),
-      { id: crypto.randomUUID(), from, text: trimmed, ts: Date.now() },
-    ];
-    write(next);
-    setMessages(next);
-  }, []);
+  const send = useCallback(
+    (from: ChatMessage["from"], text: string, forTenant?: string) => {
+      const trimmed = text.trim();
+      const tid = forTenant ?? tenantId;
+      if (!trimmed || !tid) return;
+      const next = [
+        ...read(),
+        { id: crypto.randomUUID(), tenantId: tid, from, text: trimmed, ts: Date.now() },
+      ];
+      write(next);
+      setMessages(next);
+    },
+    [tenantId],
+  );
 
-  return { messages, send };
+  const filtered = tenantId ? messages.filter((m) => m.tenantId === tenantId) : messages;
+  return { messages: filtered, allMessages: messages, send };
 }

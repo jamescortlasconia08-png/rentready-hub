@@ -97,7 +97,7 @@ function LandladyDashboard() {
     navigate({ to: "/" });
   };
 
-  const { messages, send } = useMessages();
+  const { messages, send } = useMessages("maya");
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -105,7 +105,7 @@ function LandladyDashboard() {
   }, [messages]);
   const handleSend = (e: FormEvent) => {
     e.preventDefault();
-    send("landlady", draft);
+    send("landlady", draft, "maya");
     setDraft("");
   };
 
