@@ -10,12 +10,33 @@ import {
   Bell,
   Search,
   MoreHorizontal,
-  AlertTriangle,
-  Phone,
-  Mail,
   Receipt,
   X,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  UserPlus,
+  Home,
+  Wallet,
+  Zap,
 } from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useMessages } from "@/hooks/use-messages";
 import { LandladySidebar } from "@/components/landlady-sidebar";
 import { toast } from "sonner";
@@ -35,13 +56,6 @@ type Bill = {
 };
 
 const BILLS_STORAGE = "rr_bills";
-
-const stats = [
-  { label: "Collected this month", value: "₱8,420", trend: "+12%", tone: "accent" },
-  { label: "Pending payments", value: "₱1,240", trend: "2 units", tone: "primary" },
-  { label: "Occupancy", value: "94%", trend: "15/16 units", tone: "accent" },
-  { label: "Active tenants", value: "15", trend: "across 4 properties", tone: "primary" },
-];
 
 type PaymentStatus = "Paid" | "Pending";
 type Tenant = {
@@ -63,26 +77,30 @@ const tenants: Tenant[] = [
   { name: "Diego Santos", unit: "Cedar Loft · 1B", amount: "₱1,200", date: "Apr 10", status: "Pending", contact: "+63 917 555 0210", email: "diego.s@mail.com" },
 ];
 
-const today = new Date();
-const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-const isPastMonthEnd = today > monthEnd || today.toDateString() === monthEnd.toDateString();
-const dueLabel = monthEnd.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const daysLate = Math.max(
-  0,
-  Math.floor((today.getTime() - monthEnd.getTime()) / (1000 * 60 * 60 * 24)),
-);
+const overdueAmount = tenants
+  .filter((t) => t.status === "Pending")
+  .reduce((sum, t) => sum + Number(t.amount.replace(/[^0-9.]/g, "")), 0);
 
-const overdue = tenants
-  .filter((t) => t.status === "Pending" && (isPastMonthEnd || daysLate > 0))
-  .map((t) => ({
-    name: t.name,
-    unit: t.unit,
-    amount: t.amount,
-    due: dueLabel,
-    daysLate: daysLate || 1,
-    contact: t.contact,
-    email: t.email,
-  }));
+const stats = [
+  { label: "Collected this month", value: "₱8,420", trend: "+12%", tone: "accent" as const },
+  { label: "Pending payments", value: "₱1,240", trend: "2 units", tone: "primary" as const },
+  { label: "Occupancy", value: "94%", trend: "15/16 units", tone: "accent" as const },
+  {
+    label: "Overdue",
+    value: `₱${overdueAmount.toLocaleString()}`,
+    trend: `${tenants.filter((t) => t.status === "Pending").length} unpaid`,
+    tone: "destructive" as const,
+  },
+];
+
+const revenueData = [
+  { month: "Nov", collected: 6800 },
+  { month: "Dec", collected: 7200 },
+  { month: "Jan", collected: 7600 },
+  { month: "Feb", collected: 7100 },
+  { month: "Mar", collected: 8050 },
+  { month: "Apr", collected: 8420 },
+];
 
 const properties = [
   { name: "Sunset Apartments", units: 6, occupied: 6, address: "12 Sunset Blvd" },
@@ -99,6 +117,7 @@ function LandladyDashboard() {
 
   const { messages, send } = useMessages("maya");
   const [draft, setDraft] = useState("");
+  const [messagesCollapsed, setMessagesCollapsed] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -163,7 +182,6 @@ function LandladyDashboard() {
     toast.success("Bill added — showing in recent activity");
   };
 
-  // Merge bills + tenant payments into a unified recent activity feed
   const recentFeed = useMemo(() => {
     const tenantRows = tenants.map((t) => ({
       kind: "payment" as const,
@@ -192,7 +210,6 @@ function LandladyDashboard() {
     <div className="min-h-screen bg-surface flex">
       <LandladySidebar />
 
-      {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
         <header className="h-16 border-b border-border bg-surface-elevated px-6 flex items-center justify-between gap-4">
@@ -201,7 +218,7 @@ function LandladyDashboard() {
             <h1 className="text-base font-semibold">Welcome back, Sarah 👋</h1>
           </div>
           <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-muted border border-border w-64">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-muted border border-border w-56">
               <Search className="w-4 h-4 text-muted-foreground" />
               <input
                 placeholder="Search tenants, units…"
@@ -219,6 +236,37 @@ function LandladyDashboard() {
               {showBillForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               {showBillForm ? "Close" : "Add bill"}
             </button>
+
+            {/* Quick actions dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-smooth">
+                  <Zap className="w-4 h-4" />
+                  <span className="hidden sm:inline">Quick Actions</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel>Quick actions</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => navigate({ to: "/dashboard/landlady/messages" })}
+                >
+                  <UserPlus className="w-4 h-4 mr-2" /> Add New Tenant
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => navigate({ to: "/dashboard/landlady/properties" })}
+                >
+                  <Home className="w-4 h-4 mr-2" /> Register Property
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => navigate({ to: "/dashboard/landlady/payments" })}
+                >
+                  <Wallet className="w-4 h-4 mr-2" /> Log Cash Payment
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <LanguageSwitcher />
             <button
               onClick={logout}
@@ -232,7 +280,6 @@ function LandladyDashboard() {
         </header>
 
         <main className="flex-1 p-6 space-y-6 overflow-auto">
-          {/* Add bill form */}
           {showBillForm && (
             <form
               onSubmit={handleAddBill}
@@ -280,18 +327,30 @@ function LandladyDashboard() {
             </form>
           )}
 
-          {/* Stats */}
+          {/* Stats — 4 cards including Overdue */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {stats.map((s) => (
               <div
                 key={s.label}
-                className="bg-surface-elevated border border-border rounded-2xl p-5 shadow-soft"
+                className={`bg-surface-elevated border rounded-2xl p-5 shadow-soft ${
+                  s.tone === "destructive" ? "border-destructive/40" : "border-border"
+                }`}
               >
                 <div className="text-xs text-muted-foreground">{s.label}</div>
-                <div className="text-2xl font-bold mt-1.5">{s.value}</div>
+                <div
+                  className={`text-2xl font-bold mt-1.5 ${
+                    s.tone === "destructive" ? "text-destructive" : ""
+                  }`}
+                >
+                  {s.value}
+                </div>
                 <div
                   className={`text-xs mt-1 font-medium ${
-                    s.tone === "accent" ? "text-accent" : "text-primary"
+                    s.tone === "accent"
+                      ? "text-accent"
+                      : s.tone === "destructive"
+                        ? "text-destructive"
+                        : "text-primary"
                   }`}
                 >
                   {s.trend}
@@ -300,9 +359,68 @@ function LandladyDashboard() {
             ))}
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Recent activity (bills + payments) */}
-            <div className="lg:col-span-2 bg-surface-elevated border border-border rounded-2xl shadow-soft overflow-hidden">
+          {/* Revenue trends chart */}
+          <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="font-semibold">Revenue Trends</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Collected rent over the last 6 months
+                </p>
+              </div>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">
+                +23.8%
+              </span>
+            </div>
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={revenueData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.01 220)" vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 12, fill: "oklch(0.5 0.02 240)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12, fill: "oklch(0.5 0.02 240)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => `₱${(v / 1000).toFixed(0)}k`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: 12,
+                      border: "1px solid oklch(0.92 0.01 220)",
+                      fontSize: 12,
+                    }}
+                    formatter={(v: number) => [`₱${v.toLocaleString()}`, "Collected"]}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="collected"
+                    name="Collected Rent"
+                    stroke="oklch(0.7 0.15 200)"
+                    strokeWidth={3}
+                    dot={{ r: 4, fill: "oklch(0.7 0.15 200)" }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Recent payments + Messages */}
+          <div
+            className={`grid gap-6 ${
+              messagesCollapsed ? "grid-cols-1 lg:grid-cols-[1fr_64px]" : "lg:grid-cols-3"
+            }`}
+          >
+            <div
+              className={`bg-surface-elevated border border-border rounded-2xl shadow-soft overflow-hidden ${
+                messagesCollapsed ? "" : "lg:col-span-2"
+              }`}
+            >
               <div className="flex items-center justify-between p-5 border-b border-border">
                 <div>
                   <h2 className="font-semibold">Recent payments</h2>
@@ -359,124 +477,69 @@ function LandladyDashboard() {
               </div>
             </div>
 
-            {/* Messages preview */}
-            <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft flex flex-col overflow-hidden">
-              <div className="flex items-center justify-between p-5 border-b border-border">
-                <h2 className="font-semibold">Messages</h2>
-                <MessageSquare className="w-4 h-4 text-muted-foreground" />
-              </div>
-              <div ref={scrollRef} className="flex-1 p-4 space-y-3 min-h-[280px] max-h-[320px] overflow-auto">
-                {messages.map((m) =>
-                  m.from === "tenant" ? (
-                    <div key={m.id} className="flex gap-2">
-                      <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
-                        M
-                      </div>
-                      <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
-                        {m.text}
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={m.id} className="flex gap-2 flex-row-reverse">
-                      <div className="w-8 h-8 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold shrink-0">
-                        S
-                      </div>
-                      <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm p-3 text-xs">
-                        {m.text}
-                      </div>
-                    </div>
-                  ),
-                )}
-              </div>
-              <form onSubmit={handleSend} className="p-3 border-t border-border flex items-center gap-2">
-                <input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  className="flex-1 bg-muted rounded-full px-4 py-2 text-xs outline-none"
-                  placeholder="Reply to Maya…"
-                />
-                <button type="submit" className="w-9 h-9 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center shrink-0">
-                  <Send className="w-4 h-4" />
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {/* Overdue portal */}
-          <div className="bg-surface-elevated border border-destructive/30 rounded-2xl shadow-soft overflow-hidden">
-            <div className="flex items-center justify-between p-5 border-b border-border bg-destructive/5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-destructive/15 text-destructive flex items-center justify-center">
-                  <AlertTriangle className="w-5 h-5" />
+            {/* Messages widget — collapsible */}
+            {messagesCollapsed ? (
+              <button
+                onClick={() => setMessagesCollapsed(false)}
+                className="bg-surface-elevated border border-border rounded-2xl shadow-soft flex flex-col items-center justify-start py-4 gap-3 hover:border-primary/40 transition-smooth"
+                title="Expand messages"
+              >
+                <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+                <div className="w-9 h-9 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center">
+                  <MessageSquare className="w-4 h-4" />
                 </div>
-                <div>
-                  <h2 className="font-semibold">Overdue payments portal</h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Tenants who didn't pay by the end of the month
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-semibold">
-                  {overdue.length} unpaid
+                <span className="text-[10px] text-muted-foreground [writing-mode:vertical-rl] rotate-180">
+                  Messages
                 </span>
-                <Link
-                  to="/dashboard/landlady/payments"
-                  className="text-xs text-primary font-medium hover:underline"
-                >
-                  Open portal →
-                </Link>
-              </div>
-            </div>
-            <div className="divide-y divide-border">
-              {overdue.length === 0 ? (
-                <div className="px-5 py-8 text-center text-sm text-muted-foreground">
-                  🎉 All tenants are paid up — no overdue accounts this month.
-                </div>
-              ) : (
-                overdue.map((o) => (
-                  <div
-                    key={o.name}
-                    className="flex flex-wrap items-center gap-4 px-5 py-4 hover:bg-muted/40 transition-smooth"
+              </button>
+            ) : (
+              <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between p-5 border-b border-border">
+                  <h2 className="font-semibold">Messages</h2>
+                  <button
+                    onClick={() => setMessagesCollapsed(true)}
+                    className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground transition-smooth"
+                    title="Collapse"
                   >
-                    <div className="w-10 h-10 rounded-full bg-destructive/15 text-destructive flex items-center justify-center text-sm font-semibold shrink-0">
-                      {o.name[0]}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">{o.name}</div>
-                      <div className="text-xs text-muted-foreground truncate">{o.unit}</div>
-                    </div>
-                    <div className="hidden md:block text-xs">
-                      <div className="text-muted-foreground">Due {o.due}</div>
-                      <div className="text-destructive font-medium">{o.daysLate} days late</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-semibold">{o.amount}</div>
-                      <div className="text-xs text-destructive font-medium">Unpaid</div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <a
-                        href={`tel:${o.contact}`}
-                        className="w-9 h-9 rounded-lg bg-muted hover:bg-border flex items-center justify-center transition-smooth"
-                        title={`Call ${o.contact}`}
-                      >
-                        <Phone className="w-4 h-4" />
-                      </a>
-                      <a
-                        href={`mailto:${o.email}`}
-                        className="w-9 h-9 rounded-lg bg-muted hover:bg-border flex items-center justify-center transition-smooth"
-                        title={`Email ${o.email}`}
-                      >
-                        <Mail className="w-4 h-4" />
-                      </a>
-                      <button className="px-3 py-2 rounded-lg bg-destructive text-destructive-foreground text-xs font-medium hover:opacity-90 transition-smooth">
-                        Send reminder
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+                <div ref={scrollRef} className="flex-1 p-4 space-y-3 min-h-[280px] max-h-[320px] overflow-auto">
+                  {messages.map((m) =>
+                    m.from === "tenant" ? (
+                      <div key={m.id} className="flex gap-2">
+                        <div className="w-8 h-8 rounded-full bg-gradient-primary text-primary-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                          M
+                        </div>
+                        <div className="bg-muted rounded-2xl rounded-tl-sm p-3 text-xs">
+                          {m.text}
+                        </div>
+                      </div>
+                    ) : (
+                      <div key={m.id} className="flex gap-2 flex-row-reverse">
+                        <div className="w-8 h-8 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold shrink-0">
+                          S
+                        </div>
+                        <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm p-3 text-xs">
+                          {m.text}
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+                <form onSubmit={handleSend} className="p-3 border-t border-border flex items-center gap-2">
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    className="flex-1 bg-muted rounded-full px-4 py-2 text-xs outline-none"
+                    placeholder="Reply to Maya…"
+                  />
+                  <button type="submit" className="w-9 h-9 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center shrink-0">
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
 
           {/* Properties */}
