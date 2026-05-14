@@ -571,6 +571,70 @@ function OverduePortal() {
               )}
             </div>
           </div>
+
+          {/* Recent successful transactions */}
+          {(() => {
+            const recentPaid = tenants
+              .filter((t) => t.status === "Paid")
+              .sort((a, b) => b.amountValue - a.amountValue);
+            const totalPaid = recentPaid.reduce((s, t) => s + t.amountValue, 0);
+            return (
+              <div className="bg-surface-elevated border border-accent/30 rounded-2xl shadow-soft overflow-hidden">
+                <div className="flex items-center justify-between p-5 border-b border-border bg-accent/5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-accent/20 text-accent-foreground flex items-center justify-center">
+                      <CreditCard className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="font-semibold">Recent successful transactions</h2>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Latest verified rent collections across all properties
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-accent/20 text-accent-foreground font-semibold">
+                    ₱{totalPaid.toLocaleString()} collected
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                      <tr>
+                        <th className="text-left font-medium px-5 py-3">Tenant</th>
+                        <th className="text-left font-medium px-5 py-3">Property / Unit</th>
+                        <th className="text-left font-medium px-5 py-3">Date</th>
+                        <th className="text-right font-medium px-5 py-3">Amount</th>
+                        <th className="text-right font-medium px-5 py-3 pr-6">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {recentPaid.map((t) => (
+                        <tr key={t.name} className="hover:bg-muted/40 transition-smooth">
+                          <td className="px-5 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-full bg-accent/20 text-accent-foreground flex items-center justify-center text-xs font-semibold">
+                                {t.name[0]}
+                              </div>
+                              <span className="font-medium">{t.name}</span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3 text-muted-foreground">{t.unit}</td>
+                          <td className="px-5 py-3 text-muted-foreground">{t.date}</td>
+                          <td className="px-5 py-3 text-right font-semibold">{t.amount}</td>
+                          <td className="px-5 py-3 pr-6 text-right">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent/20 text-accent-foreground text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                              Paid
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })()}
         </main>
       </div>
     </div>
