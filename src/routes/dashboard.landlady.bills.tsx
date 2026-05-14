@@ -1,23 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Receipt, Plus, Check, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Receipt, Plus, Check, Trash2, User } from "lucide-react";
 import { LandladySidebar } from "@/components/landlady-sidebar";
+import { tenants } from "@/lib/tenants";
 import { toast } from "sonner";
 
 type Bill = {
   id: string;
   title: string;
-  property: string;
+  tenantId: string;
   amount: number;
   dueDate: string;
   paid: boolean;
 };
 
-const STORAGE = "rr_bills";
+const STORAGE = "rr_bills_v2";
 const seed: Bill[] = [
-  { id: "b1", title: "Electricity — Sunset Apt", property: "Sunset Apartments", amount: 320, dueDate: "2026-05-10", paid: false },
-  { id: "b2", title: "Water — Maple House", property: "Maple House", amount: 110, dueDate: "2026-05-15", paid: true },
-  { id: "b3", title: "Internet — Cedar Loft", property: "Cedar Loft", amount: 80, dueDate: "2026-05-20", paid: false },
+  { id: "b1", title: "Electricity", tenantId: "maya", amount: 320, dueDate: "2026-05-10", paid: false },
+  { id: "b2", title: "Water", tenantId: "aisha", amount: 110, dueDate: "2026-05-15", paid: true },
+  { id: "b3", title: "Internet", tenantId: "sofia", amount: 80, dueDate: "2026-05-20", paid: false },
 ];
 
 export const Route = createFileRoute("/dashboard/landlady/bills")({
@@ -28,7 +29,12 @@ export const Route = createFileRoute("/dashboard/landlady/bills")({
 function BillsPage() {
   const [list, setList] = useState<Bill[]>(seed);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ title: "", property: "Sunset Apartments", amount: "", dueDate: "" });
+  const [form, setForm] = useState({ title: "", tenantId: tenants[0].id, amount: "", dueDate: "" });
+
+  const tenantById = useMemo(
+    () => Object.fromEntries(tenants.map((t) => [t.id, t])),
+    [],
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -57,13 +63,13 @@ function BillsPage() {
       {
         id: crypto.randomUUID(),
         title: form.title.trim(),
-        property: form.property,
+        tenantId: form.tenantId,
         amount: Number(form.amount) || 0,
         dueDate: form.dueDate,
         paid: false,
       },
     ]);
-    setForm({ title: "", property: "Sunset Apartments", amount: "", dueDate: "" });
+    setForm({ title: "", tenantId: tenants[0].id, amount: "", dueDate: "" });
     setOpen(false);
     toast.success("Bill added");
   };
@@ -86,7 +92,7 @@ function BillsPage() {
         <header className="h-16 border-b border-border bg-surface-elevated px-6 flex items-center justify-between">
           <div>
             <div className="text-xs text-muted-foreground">Manage</div>
-            <h1 className="text-base font-semibold">Bills</h1>
+            <h1 className="text-base font-semibold">Bills · by tenant</h1>
           </div>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -99,18 +105,25 @@ function BillsPage() {
         <main className="flex-1 p-6 space-y-6 overflow-auto">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-surface-elevated border border-border rounded-2xl p-5">
-              <div className="text-xs text-muted-foreground">Total bills</div>
+              <div className="text-xs text-muted-foreground">Tenant bills</div>
               <div className="text-2xl font-bold mt-1.5">{list.length}</div>
+              <div className="text-xs text-muted-foreground mt-1">
+                across {new Set(list.map((b) => b.tenantId)).size} tenants
+              </div>
             </div>
             <div className="bg-surface-elevated border border-border rounded-2xl p-5">
               <div className="text-xs text-muted-foreground">Unpaid</div>
               <div className="text-2xl font-bold mt-1.5 text-destructive">
                 {list.filter((b) => !b.paid).length}
               </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                {new Set(list.filter((b) => !b.paid).map((b) => b.tenantId)).size} tenants pending
+              </div>
             </div>
             <div className="bg-surface-elevated border border-border rounded-2xl p-5">
               <div className="text-xs text-muted-foreground">Outstanding</div>
               <div className="text-2xl font-bold mt-1.5">₱{totalUnpaid.toLocaleString()}</div>
+              <div className="text-xs text-muted-foreground mt-1">tenant-linked balance</div>
             </div>
           </div>
 
@@ -121,19 +134,21 @@ function BillsPage() {
             >
               <input
                 required
-                placeholder="Bill title"
+                placeholder="Bill title (e.g. Electricity)"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className="px-3 py-2 rounded-lg bg-muted border border-border text-sm outline-none focus:border-primary"
               />
               <select
-                value={form.property}
-                onChange={(e) => setForm({ ...form, property: e.target.value })}
+                value={form.tenantId}
+                onChange={(e) => setForm({ ...form, tenantId: e.target.value })}
                 className="px-3 py-2 rounded-lg bg-muted border border-border text-sm outline-none focus:border-primary"
               >
-                <option>Sunset Apartments</option>
-                <option>Maple House</option>
-                <option>Cedar Loft</option>
+                {tenants.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} — {t.property} · {t.unit}
+                  </option>
+                ))}
               </select>
               <input
                 required
@@ -162,48 +177,82 @@ function BillsPage() {
           )}
 
           <div className="bg-surface-elevated border border-border rounded-2xl divide-y divide-border overflow-hidden">
+            <div className="hidden md:grid grid-cols-[1fr_220px_120px_140px_40px] gap-4 px-5 py-3 text-xs uppercase tracking-wide text-muted-foreground bg-muted/40">
+              <div>Bill</div>
+              <div>Tenant</div>
+              <div className="text-right">Amount</div>
+              <div className="text-center">Status</div>
+              <div></div>
+            </div>
             {list.length === 0 ? (
               <div className="px-5 py-12 text-center text-sm text-muted-foreground">
                 No bills yet.
               </div>
             ) : (
-              list.map((b) => (
-                <div key={b.id} className="flex items-center gap-4 px-5 py-4">
+              list.map((b) => {
+                const t = tenantById[b.tenantId];
+                const tenantName = t?.name ?? "Unassigned";
+                const unit = t ? `${t.property} · ${t.unit}` : "—";
+                return (
                   <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                      b.paid ? "bg-accent/15 text-accent" : "bg-destructive/15 text-destructive"
-                    }`}
+                    key={b.id}
+                    className="grid grid-cols-1 md:grid-cols-[1fr_220px_120px_140px_40px] gap-4 px-5 py-4 items-center"
                   >
-                    <Receipt className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">{b.title}</div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {b.property} · Due {new Date(b.dueDate).toLocaleDateString()}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                          b.paid ? "bg-accent/15 text-accent" : "bg-destructive/15 text-destructive"
+                        }`}
+                      >
+                        <Receipt className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium truncate">
+                          {b.title} — {tenantName}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {unit} · Due {new Date(b.dueDate).toLocaleDateString()}
+                        </div>
+                      </div>
                     </div>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-full bg-gradient-accent flex items-center justify-center text-xs font-semibold shrink-0">
+                        {tenantName[0]}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium truncate flex items-center gap-1">
+                          <User className="w-3 h-3 text-muted-foreground" /> {tenantName}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">{unit}</div>
+                      </div>
+                    </div>
+                    <div className="text-sm font-semibold md:text-right">
+                      ₱{b.amount.toLocaleString()}
+                    </div>
+                    <div className="md:text-center">
+                      <button
+                        onClick={() => togglePaid(b.id)}
+                        className={`text-xs px-3 py-1.5 rounded-lg font-medium ${
+                          b.paid
+                            ? "bg-accent/15 text-accent"
+                            : "bg-muted hover:bg-border"
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1">
+                          <Check className="w-3 h-3" /> {b.paid ? "Paid" : "Mark paid"}
+                        </span>
+                      </button>
+                    </div>
+                    <button
+                      onClick={() => remove(b.id)}
+                      className="text-muted-foreground hover:text-destructive justify-self-end"
+                      title="Remove"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                  <div className="text-sm font-semibold">₱{b.amount.toLocaleString()}</div>
-                  <button
-                    onClick={() => togglePaid(b.id)}
-                    className={`text-xs px-3 py-1.5 rounded-lg font-medium ${
-                      b.paid
-                        ? "bg-accent/15 text-accent"
-                        : "bg-muted hover:bg-border"
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-1">
-                      <Check className="w-3 h-3" /> {b.paid ? "Paid" : "Mark paid"}
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => remove(b.id)}
-                    className="text-muted-foreground hover:text-destructive"
-                    title="Remove"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </main>
