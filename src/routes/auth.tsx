@@ -84,8 +84,11 @@ function AuthPage() {
     }
     if (typeof window !== "undefined") {
       localStorage.setItem("rr_role", role);
-      localStorage.setItem("rr_identity", JSON.stringify({ ...identity, role }));
+      const payload = JSON.stringify({ ...identity, role });
+      localStorage.setItem("rr_identity", payload);
+      localStorage.setItem(`rr_identity_${role}`, payload);
     }
+
     navigate({ to: role === "landlady" ? "/dashboard/landlady" : "/dashboard/tenant" });
   };
 
