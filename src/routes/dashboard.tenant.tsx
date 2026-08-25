@@ -17,6 +17,8 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { useMessages } from "@/hooks/use-messages";
+import { useIdentityName } from "@/hooks/use-identity";
+
 
 export const Route = createFileRoute("/dashboard/tenant")({
   head: () => ({ meta: [{ title: "My rental — RENT-READY" }] }),
@@ -49,7 +51,9 @@ const navItems: { id: Section; label: string; icon: typeof Home }[] = [
 
 function TenantDashboard() {
   const navigate = useNavigate();
+  const tenant = useIdentityName("tenant");
   const [section, setSection] = useState<Section>("overview");
+
 
   const logout = () => {
     if (typeof window !== "undefined") localStorage.removeItem("rr_role");
@@ -94,11 +98,12 @@ function TenantDashboard() {
         <div className="border-t border-border pt-4 space-y-2">
           <div className="flex items-center gap-3 px-2">
             <div className="w-9 h-9 rounded-full bg-gradient-accent flex items-center justify-center text-sm font-semibold">
-              M
+              {tenant.initial}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium truncate">Maya Chen</div>
+              <div className="text-sm font-medium truncate">{tenant.name}</div>
               <div className="text-xs text-muted-foreground">Tenant</div>
+
             </div>
           </div>
           <button
@@ -161,6 +166,7 @@ function TenantDashboard() {
 }
 
 function OverviewSection({ totalDue, onJump }: { totalDue: number; onJump: (s: Section) => void }) {
+  const landlady = useIdentityName("landlady");
   return (
     <>
       <div className="relative overflow-hidden rounded-3xl bg-gradient-primary p-8 text-primary-foreground shadow-elegant">
@@ -170,7 +176,8 @@ function OverviewSection({ totalDue, onJump }: { totalDue: number; onJump: (s: S
           <div>
             <div className="text-xs uppercase tracking-wider opacity-80">Your unit</div>
             <h1 className="text-2xl font-bold mt-1">Sunset Apartments · 3B</h1>
-            <p className="text-sm opacity-85 mt-1">Landlady: Sarah Owens</p>
+            <p className="text-sm opacity-85 mt-1">Landlady: {landlady.name}</p>
+
             <div className="mt-4 inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-primary-foreground/15 backdrop-blur">
               <Calendar className="w-3.5 h-3.5" /> Lease ends Dec 31, 2026
             </div>
@@ -302,8 +309,10 @@ function HistorySection() {
 }
 
 function MessagesSection() {
+  const landlady = useIdentityName("landlady");
   const { messages, send } = useMessages(TENANT_ID);
   const [draft, setDraft] = useState("");
+
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -321,10 +330,11 @@ function MessagesSection() {
     <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft flex flex-col overflow-hidden h-[calc(100vh-12rem)]">
       <div className="flex items-center gap-3 p-5 border-b border-border">
         <div className="w-10 h-10 rounded-full bg-gradient-accent flex items-center justify-center text-sm font-semibold">
-          S
+          {landlady.initial}
         </div>
         <div className="flex-1">
-          <div className="text-sm font-semibold">Sarah Owens</div>
+          <div className="text-sm font-semibold">{landlady.name}</div>
+
           <div className="text-xs text-accent">● Online · Landlady</div>
         </div>
         <MessageSquare className="w-4 h-4 text-muted-foreground" />
