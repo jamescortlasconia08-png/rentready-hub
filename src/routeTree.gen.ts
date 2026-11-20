@@ -9,29 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardTenantRouteImport } from './routes/dashboard.tenant'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardLandladyRouteImport } from './routes/dashboard.landlady'
+import { Route as DashboardTenantRouteImport } from './routes/dashboard.tenant'
 import { Route as DashboardLandladyIndexRouteImport } from './routes/dashboard.landlady.index'
-import { Route as DashboardLandladyPropertiesRouteImport } from './routes/dashboard.landlady.properties'
-import { Route as DashboardLandladyPaymentsRouteImport } from './routes/dashboard.landlady.payments'
-import { Route as DashboardLandladyMessagesRouteImport } from './routes/dashboard.landlady.messages'
 import { Route as DashboardLandladyBillsRouteImport } from './routes/dashboard.landlady.bills'
+import { Route as DashboardLandladyMessagesRouteImport } from './routes/dashboard.landlady.messages'
+import { Route as DashboardLandladyPaymentsRouteImport } from './routes/dashboard.landlady.payments'
+import { Route as DashboardLandladyPropertiesRouteImport } from './routes/dashboard.landlady.properties'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardTenantRoute = DashboardTenantRouteImport.update({
-  id: '/dashboard/tenant',
-  path: '/dashboard/tenant',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardLandladyRoute = DashboardLandladyRouteImport.update({
@@ -39,15 +34,25 @@ const DashboardLandladyRoute = DashboardLandladyRouteImport.update({
   path: '/dashboard/landlady',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardTenantRoute = DashboardTenantRouteImport.update({
+  id: '/dashboard/tenant',
+  path: '/dashboard/tenant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardLandladyIndexRoute = DashboardLandladyIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashboardLandladyRoute,
 } as any)
-const DashboardLandladyPropertiesRoute =
-  DashboardLandladyPropertiesRouteImport.update({
-    id: '/properties',
-    path: '/properties',
+const DashboardLandladyBillsRoute = DashboardLandladyBillsRouteImport.update({
+  id: '/bills',
+  path: '/bills',
+  getParentRoute: () => DashboardLandladyRoute,
+} as any)
+const DashboardLandladyMessagesRoute =
+  DashboardLandladyMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
     getParentRoute: () => DashboardLandladyRoute,
   } as any)
 const DashboardLandladyPaymentsRoute =
@@ -56,17 +61,12 @@ const DashboardLandladyPaymentsRoute =
     path: '/payments',
     getParentRoute: () => DashboardLandladyRoute,
   } as any)
-const DashboardLandladyMessagesRoute =
-  DashboardLandladyMessagesRouteImport.update({
-    id: '/messages',
-    path: '/messages',
+const DashboardLandladyPropertiesRoute =
+  DashboardLandladyPropertiesRouteImport.update({
+    id: '/properties',
+    path: '/properties',
     getParentRoute: () => DashboardLandladyRoute,
   } as any)
-const DashboardLandladyBillsRoute = DashboardLandladyBillsRouteImport.update({
-  id: '/bills',
-  path: '/bills',
-  getParentRoute: () => DashboardLandladyRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -145,13 +145,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -159,11 +152,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/tenant': {
-      id: '/dashboard/tenant'
-      path: '/dashboard/tenant'
-      fullPath: '/dashboard/tenant'
-      preLoaderRoute: typeof DashboardTenantRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/landlady': {
@@ -173,6 +166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLandladyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/tenant': {
+      id: '/dashboard/tenant'
+      path: '/dashboard/tenant'
+      fullPath: '/dashboard/tenant'
+      preLoaderRoute: typeof DashboardTenantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/landlady/': {
       id: '/dashboard/landlady/'
       path: '/'
@@ -180,18 +180,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLandladyIndexRouteImport
       parentRoute: typeof DashboardLandladyRoute
     }
-    '/dashboard/landlady/properties': {
-      id: '/dashboard/landlady/properties'
-      path: '/properties'
-      fullPath: '/dashboard/landlady/properties'
-      preLoaderRoute: typeof DashboardLandladyPropertiesRouteImport
-      parentRoute: typeof DashboardLandladyRoute
-    }
-    '/dashboard/landlady/payments': {
-      id: '/dashboard/landlady/payments'
-      path: '/payments'
-      fullPath: '/dashboard/landlady/payments'
-      preLoaderRoute: typeof DashboardLandladyPaymentsRouteImport
+    '/dashboard/landlady/bills': {
+      id: '/dashboard/landlady/bills'
+      path: '/bills'
+      fullPath: '/dashboard/landlady/bills'
+      preLoaderRoute: typeof DashboardLandladyBillsRouteImport
       parentRoute: typeof DashboardLandladyRoute
     }
     '/dashboard/landlady/messages': {
@@ -201,11 +194,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLandladyMessagesRouteImport
       parentRoute: typeof DashboardLandladyRoute
     }
-    '/dashboard/landlady/bills': {
-      id: '/dashboard/landlady/bills'
-      path: '/bills'
-      fullPath: '/dashboard/landlady/bills'
-      preLoaderRoute: typeof DashboardLandladyBillsRouteImport
+    '/dashboard/landlady/payments': {
+      id: '/dashboard/landlady/payments'
+      path: '/payments'
+      fullPath: '/dashboard/landlady/payments'
+      preLoaderRoute: typeof DashboardLandladyPaymentsRouteImport
+      parentRoute: typeof DashboardLandladyRoute
+    }
+    '/dashboard/landlady/properties': {
+      id: '/dashboard/landlady/properties'
+      path: '/properties'
+      fullPath: '/dashboard/landlady/properties'
+      preLoaderRoute: typeof DashboardLandladyPropertiesRouteImport
       parentRoute: typeof DashboardLandladyRoute
     }
   }

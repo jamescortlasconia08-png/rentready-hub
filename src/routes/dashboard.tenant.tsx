@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { Button } from "@/components/ui/button";
 import {
   Building2,
   Receipt,
@@ -154,7 +155,9 @@ function TenantDashboard() {
 
         <main className="flex-1 p-6 overflow-auto">
           <div className="max-w-5xl mx-auto space-y-6">
-            {section === "overview" && <OverviewSection totalDue={totalDue} onJump={setSection} />}
+            {section === "overview" && (
+              <OverviewSection totalDue={totalDue} onJump={setSection} onSignOut={logout} tenantName={tenant.name} />
+            )}
             {section === "bills" && <BillsSection />}
             {section === "history" && <HistorySection />}
             {section === "messages" && <MessagesSection />}
@@ -165,7 +168,17 @@ function TenantDashboard() {
   );
 }
 
-function OverviewSection({ totalDue, onJump }: { totalDue: number; onJump: (s: Section) => void }) {
+function OverviewSection({
+  totalDue,
+  onJump,
+  onSignOut,
+  tenantName,
+}: {
+  totalDue: number;
+  onJump: (s: Section) => void;
+  onSignOut: () => void;
+  tenantName: string;
+}) {
   const landlady = useIdentityName("landlady");
   return (
     <>
@@ -220,6 +233,22 @@ function OverviewSection({ totalDue, onJump }: { totalDue: number; onJump: (s: S
           <div className="font-semibold text-sm">Messages</div>
           <div className="text-xs text-muted-foreground">Chat with your landlady</div>
         </button>
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
+            {tenantName.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <p className="text-sm font-medium">{tenantName}</p>
+            <p className="text-xs text-muted-foreground">Tenant account</p>
+          </div>
+        </div>
+        <Button type="button" variant="outline" onClick={onSignOut} className="w-full sm:w-auto">
+          <LogOut />
+          Sign out
+        </Button>
       </div>
     </>
   );
