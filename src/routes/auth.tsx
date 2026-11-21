@@ -1,32 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Building2,
-  ArrowLeft,
-  Mail,
-  Lock,
-  User,
-  Home,
-  Phone,
-  IdCard,
-  MapPin,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowLeft, Building2, Home, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Verify identity & sign in — RENT-READY" },
+      { title: "Log in or sign up — RENT-READY" },
       {
         name: "description",
-        content:
-          "Confirm your identity details, then sign in or create your RENT-READY landlady or tenant account.",
+        content: "Log in or create a RENT-READY account as a landlady or tenant.",
       },
-      { property: "og:title", content: "Verify identity & sign in — RENT-READY" },
+      { property: "og:title", content: "Log in or sign up — RENT-READY" },
       {
         property: "og:description",
-        content:
-          "Identity verification is required before accessing RENT-READY dashboards.",
+        content: "Access your RENT-READY account or create one as a landlady or tenant.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,327 +25,260 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Identity = {
-  fullName: string;
-  phone: string;
-  idNumber: string;
-  address: string;
-};
-
-const emptyIdentity: Identity = { fullName: "", phone: "", idNumber: "", address: "" };
+type Role = "landlady" | "tenant";
+type Mode = "login" | "signup";
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [role, setRole] = useState<"landlady" | "tenant">("landlady");
-  const [step, setStep] = useState<1 | 2>(1);
-  const [identity, setIdentity] = useState<Identity>(emptyIdentity);
-  const [errors, setErrors] = useState<Partial<Record<keyof Identity, string>>>({});
+  const [mode, setMode] = useState<Mode>("login");
+  const [role, setRole] = useState<Role>("landlady");
+  const [loginPhone, setLoginPhone] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [identity, setIdentity] = useState({
+    fullName: "",
+    phone: "",
+    idNumber: "",
+    address: "",
+    password: "",
+  });
 
-  const set = (k: keyof Identity) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIdentity((p) => ({ ...p, [k]: e.target.value }));
-    setErrors((p) => ({ ...p, [k]: undefined }));
+  const goToDashboard = (selectedRole: Role) => {
+    localStorage.setItem("rr_role", selectedRole);
+    navigate({ to: selectedRole === "landlady" ? "/dashboard/landlady" : "/dashboard/tenant" });
   };
 
-  const validate = () => {
-    const next: Partial<Record<keyof Identity, string>> = {};
-    if (identity.fullName.trim().length < 3) next.fullName = "Enter your full legal name.";
-    if (!/^[0-9+\-\s()]{7,20}$/.test(identity.phone.trim()))
-      next.phone = "Enter a valid contact number.";
-    if (identity.idNumber.trim().length < 4)
-      next.idNumber = "Enter a valid government ID number.";
-    if (identity.address.trim().length < 6) next.address = "Enter your complete address.";
-    setErrors(next);
-    return Object.keys(next).length === 0;
+  const handleLogin = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    goToDashboard(role);
   };
 
-  const continueToCredentials = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setStep(2);
+  const handleSignup = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const savedIdentity = JSON.stringify({
+      fullName: identity.fullName.trim(),
+      phone: `+63${identity.phone}`,
+      role,
+    });
+    localStorage.setItem("rr_identity", savedIdentity);
+    localStorage.setItem(`rr_identity_${role}`, savedIdentity);
+    goToDashboard(role);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Hard gate: identity must be complete & valid before any sign-in.
-    if (!validate()) {
-      setStep(1);
-      return;
-    }
-    if (typeof window !== "undefined") {
-      localStorage.setItem("rr_role", role);
-      const payload = JSON.stringify({ ...identity, role });
-      localStorage.setItem("rr_identity", payload);
-      localStorage.setItem(`rr_identity_${role}`, payload);
-    }
-
-    navigate({ to: role === "landlady" ? "/dashboard/landlady" : "/dashboard/tenant" });
+  const setIdentityField = (field: keyof typeof identity, value: string) => {
+    setIdentity((current) => ({ ...current, [field]: value }));
   };
-
-  const fieldClass = (k: keyof Identity) =>
-    `w-full pl-10 pr-4 py-2.5 rounded-lg bg-background border text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-smooth ${
-      errors[k] ? "border-destructive" : "border-border focus:border-primary"
-    }`;
 
   return (
-    <div className="min-h-screen bg-gradient-hero flex items-center justify-center px-6 py-12 relative">
-      <div className="absolute inset-0 opacity-40 pointer-events-none overflow-hidden">
-        <div className="absolute top-20 -left-20 w-96 h-96 rounded-full bg-primary/20 blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] rounded-full bg-accent/20 blur-3xl" />
-      </div>
+    <main className="min-h-screen bg-background px-5 py-6 text-foreground sm:py-10">
+      <div className="mx-auto w-full max-w-md">
+        <header className="mb-8 flex items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Home
+          </Link>
+          <div className="flex items-center gap-2 font-display text-base font-bold">
+            <Building2 className="h-5 w-5 text-primary" aria-hidden="true" />
+            <span>RENT-READY</span>
+          </div>
+        </header>
 
-      <div className="relative w-full max-w-md">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-smooth mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to home
-        </Link>
-
-        <div className="bg-surface-elevated rounded-3xl shadow-elegant border border-border p-8">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center shadow-soft">
-              <Building2 className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-lg tracking-tight">
-              RENT<span className="text-primary">-READY</span>
-            </span>
+        <section className="rounded-md border border-border bg-card p-6 sm:p-8">
+          <div className="mb-7 grid grid-cols-2 border-b border-border" role="tablist" aria-label="Account access">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              onClick={() => setMode("login")}
+              className={`border-b-2 px-3 pb-3 text-sm font-medium transition-colors ${mode === "login" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "signup"}
+              onClick={() => setMode("signup")}
+              className={`border-b-2 px-3 pb-3 text-sm font-medium transition-colors ${mode === "signup" ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              Sign Up
+            </button>
           </div>
 
-          {/* Steps */}
-          <div className="flex items-center gap-2 mb-5 text-xs font-medium">
-            <span
-              className={`px-2.5 py-1 rounded-full ${
-                step === 1
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
-              }`}
-            >
-              1. Identity
-            </span>
-            <div className="h-px flex-1 bg-border" />
-            <span
-              className={`px-2.5 py-1 rounded-full ${
-                step === 2
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
-              }`}
-            >
-              2. {mode === "signin" ? "Sign in" : "Sign up"}
-            </span>
-          </div>
-
-          <h1 className="text-2xl font-bold tracking-tight">
-            {step === 1
-              ? "Verify your identity"
-              : mode === "signin"
-                ? "Welcome back"
-                : "Create your account"}
+          <h1 className="text-2xl font-semibold tracking-normal">
+            {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            {step === 1
-              ? "Identity details are required for every landlady and tenant before you can log in or sign up."
-              : "Enter your credentials to continue."}
+          <p className="mt-1 text-sm text-muted-foreground">
+            {mode === "login" ? "Log in to your rental dashboard." : "Enter your details to get started."}
           </p>
 
-          {/* Role selector */}
-          <div className="mt-6 grid grid-cols-2 gap-2 p-1 rounded-xl bg-muted">
-            <button
+          <div className="mt-6 grid grid-cols-2 gap-2" aria-label="Choose account type">
+            <Button
               type="button"
+              variant={role === "landlady" ? "secondary" : "outline"}
+              aria-pressed={role === "landlady"}
               onClick={() => setRole("landlady")}
-              className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-smooth ${
-                role === "landlady"
-                  ? "bg-surface-elevated shadow-soft text-foreground"
-                  : "text-muted-foreground"
-              }`}
+              className="h-10"
             >
-              <Home className="w-4 h-4" /> Landlady
-            </button>
-            <button
+              <Home aria-hidden="true" />
+              Landlady
+            </Button>
+            <Button
               type="button"
+              variant={role === "tenant" ? "secondary" : "outline"}
+              aria-pressed={role === "tenant"}
               onClick={() => setRole("tenant")}
-              className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-smooth ${
-                role === "tenant"
-                  ? "bg-surface-elevated shadow-soft text-foreground"
-                  : "text-muted-foreground"
-              }`}
+              className="h-10"
             >
-              <User className="w-4 h-4" /> Tenant
-            </button>
+              <UserRound aria-hidden="true" />
+              Tenant
+            </Button>
           </div>
 
-          {step === 1 ? (
-            <form className="mt-5 space-y-4" onSubmit={continueToCredentials} noValidate>
-              <Field
-                label="Full legal name"
-                icon={<User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />}
-                error={errors.fullName}
-              >
-                <input
-                  value={identity.fullName}
-                  onChange={set("fullName")}
-                  placeholder="Juan Dela Cruz"
-                  className={fieldClass("fullName")}
+          {mode === "login" ? (
+            <form className="mt-6 space-y-5" onSubmit={handleLogin}>
+              <PhoneField
+                id="login-phone"
+                label="Mobile number"
+                value={loginPhone}
+                onChange={setLoginPhone}
+              />
+              <FormField id="login-password" label="Password">
+                <Input
+                  id="login-password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  required
                 />
-              </Field>
-
-              <Field
-                label="Contact number"
-                icon={<Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />}
-                error={errors.phone}
-              >
-                <input
-                  value={identity.phone}
-                  onChange={set("phone")}
-                  placeholder="+63 917 000 0000"
-                  className={fieldClass("phone")}
-                />
-              </Field>
-
-              <Field
-                label="Government ID number"
-                icon={<IdCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />}
-                error={errors.idNumber}
-              >
-                <input
-                  value={identity.idNumber}
-                  onChange={set("idNumber")}
-                  placeholder="e.g. PhilSys / Passport no."
-                  className={fieldClass("idNumber")}
-                />
-              </Field>
-
-              <Field
-                label={role === "landlady" ? "Business / home address" : "Current address"}
-                icon={<MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />}
-                error={errors.address}
-              >
-                <input
-                  value={identity.address}
-                  onChange={set("address")}
-                  placeholder="Unit, street, city"
-                  className={fieldClass("address")}
-                />
-              </Field>
-
-              <button
-                type="submit"
-                className="w-full py-3 rounded-lg bg-gradient-primary text-primary-foreground font-medium shadow-elegant hover:shadow-glow transition-smooth"
-              >
-                Continue →
-              </button>
-              <p className="text-center text-xs text-muted-foreground">
-                You cannot sign in or sign up until all identity fields are complete.
+              </FormField>
+              <Button type="submit" className="h-11 w-full">
+                Log In
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                New to RENT-READY?{" "}
+                <button type="button" onClick={() => setMode("signup")} className="font-medium text-primary hover:underline">
+                  Sign up
+                </button>
               </p>
             </form>
           ) : (
-            <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
-              <div className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2.5 text-xs">
-                <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{identity.fullName}</div>
-                  <div className="text-muted-foreground truncate">
-                    {identity.phone} · ID {identity.idNumber}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="text-primary font-medium hover:underline"
-                >
-                  Edit
+            <form className="mt-6 space-y-4" onSubmit={handleSignup}>
+              <FormField id="signup-name" label="Full legal name">
+                <Input
+                  id="signup-name"
+                  autoComplete="name"
+                  placeholder="Your full name"
+                  value={identity.fullName}
+                  onChange={(event) => setIdentityField("fullName", event.target.value)}
+                  minLength={3}
+                  required
+                />
+              </FormField>
+              <PhoneField
+                id="signup-phone"
+                label="Contact number"
+                value={identity.phone}
+                onChange={(value) => setIdentityField("phone", value)}
+              />
+              <FormField id="signup-id" label="Government ID number">
+                <Input
+                  id="signup-id"
+                  autoComplete="off"
+                  placeholder="Enter your ID number"
+                  value={identity.idNumber}
+                  onChange={(event) => setIdentityField("idNumber", event.target.value)}
+                  minLength={4}
+                  required
+                />
+              </FormField>
+              <FormField id="signup-address" label="Address">
+                <Input
+                  id="signup-address"
+                  autoComplete="street-address"
+                  placeholder="Unit, street, city"
+                  value={identity.address}
+                  onChange={(event) => setIdentityField("address", event.target.value)}
+                  minLength={6}
+                  required
+                />
+              </FormField>
+              <FormField id="signup-password" label="Password">
+                <Input
+                  id="signup-password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Create a password"
+                  value={identity.password}
+                  onChange={(event) => setIdentityField("password", event.target.value)}
+                  minLength={8}
+                  required
+                />
+              </FormField>
+              <Button type="submit" className="h-11 w-full">
+                Create Account
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                Already registered?{" "}
+                <button type="button" onClick={() => setMode("login")} className="font-medium text-primary hover:underline">
+                  Log in
                 </button>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">Email</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    type="email"
-                    required
-                    defaultValue="demo@rent-ready.app"
-                    placeholder="you@email.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-background border border-border text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-smooth"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    type="password"
-                    required
-                    defaultValue="demo1234"
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-background border border-border text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-smooth"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 rounded-lg bg-gradient-primary text-primary-foreground font-medium shadow-elegant hover:shadow-glow transition-smooth"
-              >
-                {mode === "signin" ? "Sign in" : "Create account"} →
-              </button>
+              </p>
             </form>
           )}
-
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            {mode === "signin" ? (
-              <>
-                Don't have an account?{" "}
-                <button
-                  onClick={() => setMode("signup")}
-                  className="text-primary font-medium hover:underline"
-                >
-                  Sign up
-                </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <button
-                  onClick={() => setMode("signin")}
-                  className="text-primary font-medium hover:underline"
-                >
-                  Sign in
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        <p className="mt-4 text-center text-xs text-muted-foreground">
-          Demo mode — identity verification is enforced before access.
-        </p>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
 
-function Field({
+function FormField({
+  id,
   label,
-  icon,
-  error,
   children,
 }: {
+  id: string;
   label: string;
-  icon: React.ReactNode;
-  error?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-medium text-foreground">{label}</label>
-      <div className="relative">
-        {icon}
-        {children}
-      </div>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      <Label htmlFor={id}>{label}</Label>
+      {children}
     </div>
+  );
+}
+
+function PhoneField({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <FormField id={id} label={label}>
+      <div className="flex h-10 items-center rounded-md border border-input bg-background shadow-sm transition-colors focus-within:ring-1 focus-within:ring-ring">
+        <span className="border-r border-border px-3 text-sm text-muted-foreground">+63</span>
+        <Input
+          id={id}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel-national"
+          placeholder="9XX XXX XXXX"
+          value={value}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, "").slice(0, 10))}
+          pattern="9[0-9]{9}"
+          title="Enter a 10-digit Philippine mobile number starting with 9."
+          className="h-full border-0 bg-transparent shadow-none focus-visible:ring-0"
+          required
+        />
+      </div>
+    </FormField>
   );
 }
