@@ -1,0 +1,2 @@
+- [x] Separate authentication into Log In and Sign Up screens with the requested fields.
+- [ ] Add tenant online-payment options for GCash, GoTyme, and online banks; payment destinations are awaiting the user's details.
