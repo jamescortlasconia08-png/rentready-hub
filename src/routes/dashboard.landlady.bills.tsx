@@ -3,27 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Receipt, Plus, Check, Trash2, User, Search, X, CalendarClock, Wallet } from "lucide-react";
 import { LandladySidebar } from "@/components/landlady-sidebar";
 import { tenants } from "@/lib/tenants";
+import { loadBills, saveBills, setBillPaid, subscribeToBills, type Bill } from "@/lib/bills";
 import { toast } from "sonner";
-
-type Bill = {
-  id: string;
-  title: string;
-  tenantId: string;
-  amount: number;
-  dueDate: string;
-  paid: boolean;
-};
-
-const STORAGE = "rr_bills_v3";
-const seed: Bill[] = [
-  { id: "b1", title: "Electricity", tenantId: "maya", amount: 320, dueDate: "2026-05-10", paid: false },
-  { id: "b2", title: "Water", tenantId: "maya", amount: 60, dueDate: "2026-05-18", paid: false },
-  { id: "b3", title: "Internet", tenantId: "maya", amount: 80, dueDate: "2026-05-22", paid: false },
-  { id: "b4", title: "Water", tenantId: "aisha", amount: 110, dueDate: "2026-05-15", paid: true },
-  { id: "b5", title: "Electricity", tenantId: "aisha", amount: 240, dueDate: "2026-05-12", paid: false },
-  { id: "b6", title: "Internet", tenantId: "sofia", amount: 80, dueDate: "2026-05-20", paid: false },
-  { id: "b7", title: "Electricity", tenantId: "jonas", amount: 180, dueDate: "2026-04-28", paid: true },
-];
 
 export const Route = createFileRoute("/dashboard/landlady/bills")({
   head: () => ({ meta: [{ title: "Bills — RENT-READY" }] }),
@@ -31,7 +12,7 @@ export const Route = createFileRoute("/dashboard/landlady/bills")({
 });
 
 function BillsPage() {
-  const [list, setList] = useState<Bill[]>(seed);
+  const [list, setList] = useState<Bill[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ title: "", tenantId: tenants[0].id, amount: "", dueDate: "" });
   const [tenantFilter, setTenantFilter] = useState<string>("all");
@@ -44,34 +25,27 @@ function BillsPage() {
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const raw = localStorage.getItem(STORAGE);
-    if (raw) {
-      try {
-        setList(JSON.parse(raw));
-      } catch {
-        /* ignore */
-      }
-    } else {
-      localStorage.setItem(STORAGE, JSON.stringify(seed));
-    }
+    const refresh = () => setList(loadBills());
+    refresh();
+    return subscribeToBills(refresh);
   }, []);
 
   const persist = (next: Bill[]) => {
     setList(next);
-    if (typeof window !== "undefined") localStorage.setItem(STORAGE, JSON.stringify(next));
+    saveBills(next);
   };
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.amount || !form.dueDate) return;
+    const amount = Number(form.amount);
+    if (!form.title.trim() || !Number.isFinite(amount) || amount <= 0 || !form.dueDate) return;
     persist([
       ...list,
       {
         id: crypto.randomUUID(),
         title: form.title.trim(),
         tenantId: form.tenantId,
-        amount: Number(form.amount) || 0,
+        amount,
         dueDate: form.dueDate,
         paid: false,
       },
@@ -82,7 +56,9 @@ function BillsPage() {
   };
 
   const togglePaid = (id: string) => {
-    persist(list.map((b) => (b.id === id ? { ...b, paid: !b.paid } : b)));
+    const bill = list.find((item) => item.id === id);
+    if (!bill) return;
+    persist(setBillPaid(list, id, !bill.paid));
   };
 
   const remove = (id: string) => {

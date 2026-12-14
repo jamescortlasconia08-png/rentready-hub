@@ -21,6 +21,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { LandladySidebar } from "@/components/landlady-sidebar";
+import { loadBills, subscribeToBills, unpaidBillTotalsByTenant, type Bill } from "@/lib/bills";
+import { tenants as rentalTenants } from "@/lib/tenants";
 
 type MonthEndUnpaid = {
   id: string;
@@ -87,10 +89,47 @@ function OverduePortal() {
   };
 
   const [extraOverdue, setExtraOverdue] = useState<typeof baseOverdue>([]);
+  const [currentBills, setCurrentBills] = useState<Bill[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", unit: "", property: "Sunset Apartments", amount: "", contact: "", email: "" });
 
-  const allOverdue = useMemo(() => [...baseOverdue, ...extraOverdue], [extraOverdue]);
+  useEffect(() => {
+    const refreshBills = () => setCurrentBills(loadBills());
+    refreshBills();
+    return subscribeToBills(refreshBills);
+  }, []);
+
+  const allOverdue = useMemo(() => {
+    const combined = [...baseOverdue, ...extraOverdue];
+    for (const [tenantId, amountValue] of Object.entries(unpaidBillTotalsByTenant(currentBills))) {
+      const tenant = rentalTenants.find((item) => item.id === tenantId);
+      if (!tenant) continue;
+
+      const existingIndex = combined.findIndex(
+        (item) => item.name.toLocaleLowerCase() === tenant.name.toLocaleLowerCase(),
+      );
+      const existing = combined[existingIndex];
+      if (existing) {
+        const total = existing.amountValue + amountValue;
+        combined[existingIndex] = { ...existing, amountValue: total, amount: `₱${total.toLocaleString()}` };
+      } else {
+        combined.push({
+          name: tenant.name,
+          unit: `${tenant.property} · ${tenant.unit}`,
+          property: tenant.property,
+          amount: `₱${amountValue.toLocaleString()}`,
+          amountValue,
+          date: dueLabel,
+          status: "Pending",
+          contact: tenant.contact,
+          email: tenant.email,
+          due: dueLabel,
+          daysLate,
+        });
+      }
+    }
+    return combined;
+  }, [extraOverdue, currentBills]);
 
   const properties = useMemo(
     () => ["All", ...Array.from(new Set(allOverdue.map((t) => t.property)))],

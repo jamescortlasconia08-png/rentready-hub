@@ -19,6 +19,17 @@ import {
 } from "lucide-react";
 import { useMessages } from "@/hooks/use-messages";
 import { useIdentityName } from "@/hooks/use-identity";
+import { tenants } from "@/lib/tenants";
+import {
+  currentBillsForTenant,
+  loadBills,
+  paidBillsForTenant,
+  saveBills,
+  setBillPaid,
+  subscribeToBills,
+  type Bill,
+} from "@/lib/bills";
+import { toast } from "sonner";
 
 
 export const Route = createFileRoute("/dashboard/tenant")({
@@ -27,19 +38,6 @@ export const Route = createFileRoute("/dashboard/tenant")({
 });
 
 const TENANT_ID = "maya";
-
-const bills = [
-  { icon: Home, label: "Rent", amount: "₱1,240", due: "May 1", status: "Due soon", tone: "primary" },
-  { icon: Droplets, label: "Water", amount: "₱32", due: "May 5", status: "Pending", tone: "muted" },
-  { icon: Zap, label: "Electricity", amount: "₱78", due: "Apr 28", status: "Pending", tone: "muted" },
-  { icon: Wifi, label: "Internet", amount: "₱45", due: "Apr 12", status: "Paid", tone: "accent" },
-];
-
-const history = [
-  { label: "March rent", amount: "₱1,240", date: "Mar 1" },
-  { label: "February rent", amount: "₱1,240", date: "Feb 1" },
-  { label: "January rent", amount: "₱1,240", date: "Jan 1" },
-];
 
 type Section = "overview" | "bills" | "history" | "messages";
 
@@ -54,14 +52,39 @@ function TenantDashboard() {
   const navigate = useNavigate();
   const tenant = useIdentityName("tenant");
   const [section, setSection] = useState<Section>("overview");
+  const [billList, setBillList] = useState<Bill[]>([]);
+  const [paymentBill, setPaymentBill] = useState<Bill | null>(null);
+  const tenantRecord = tenants.find(
+    (item) => item.name.trim().toLocaleLowerCase() === tenant.name.trim().toLocaleLowerCase(),
+  );
 
+  useEffect(() => {
+    const refresh = () => setBillList(loadBills());
+    refresh();
+    return subscribeToBills(refresh);
+  }, []);
 
   const logout = () => {
     if (typeof window !== "undefined") localStorage.removeItem("rr_role");
     navigate({ to: "/" });
   };
 
-  const totalDue = 1240 + 32 + 78;
+  const currentBills = tenantRecord ? currentBillsForTenant(billList, tenantRecord.id) : [];
+  const paymentHistory = tenantRecord
+    ? paidBillsForTenant(billList, tenantRecord.id).sort((a, b) =>
+        (b.paidAt ?? b.dueDate).localeCompare(a.paidAt ?? a.dueDate),
+      )
+    : [];
+  const totalDue = currentBills.reduce((sum, bill) => sum + bill.amount, 0);
+
+  const confirmPayment = () => {
+    if (!paymentBill) return;
+    const next = setBillPaid(billList, paymentBill.id, true, new Date().toISOString());
+    saveBills(next);
+    setBillList(next);
+    setPaymentBill(null);
+    toast.success("Payment recorded in your history");
+  };
 
   return (
     <div className="min-h-screen bg-surface flex">
@@ -156,14 +179,53 @@ function TenantDashboard() {
         <main className="flex-1 p-6 overflow-auto">
           <div className="max-w-5xl mx-auto space-y-6">
             {section === "overview" && (
-              <OverviewSection totalDue={totalDue} onJump={setSection} />
+              <OverviewSection
+                totalDue={totalDue}
+                onJump={setSection}
+                unitSummary={tenantRecord ? `${tenantRecord.property} · ${tenantRecord.unit}` : "Rental details not linked"}
+              />
             )}
-            {section === "bills" && <BillsSection />}
-            {section === "history" && <HistorySection />}
+            {section === "bills" && <BillsSection bills={currentBills} onPay={setPaymentBill} hasTenant={Boolean(tenantRecord)} />}
+            {section === "history" && <HistorySection bills={paymentHistory} />}
             {section === "messages" && <MessagesSection />}
           </div>
         </main>
       </div>
+      {paymentBill && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-bill-payment-title"
+            className="w-full max-w-md rounded-2xl border border-border bg-surface-elevated p-6 shadow-elegant"
+          >
+            <h2 id="confirm-bill-payment-title" className="text-lg font-semibold">Confirm payment</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Only confirm after you have paid the landlady outside RENT-READY. This prototype records your confirmation; it does not transfer money.
+            </p>
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-muted p-4 text-sm">
+              <span>{paymentBill.title}</span>
+              <strong>₱{paymentBill.amount.toLocaleString()}</strong>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPaymentBill(null)}
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmPayment}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+              >
+                I’ve paid
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }
@@ -171,9 +233,11 @@ function TenantDashboard() {
 function OverviewSection({
   totalDue,
   onJump,
+  unitSummary,
 }: {
   totalDue: number;
   onJump: (s: Section) => void;
+  unitSummary: string;
 }) {
   const landlady = useIdentityName("landlady");
   return (
@@ -184,7 +248,7 @@ function OverviewSection({
         <div className="relative grid sm:grid-cols-2 gap-6 items-center">
           <div>
             <div className="text-xs uppercase tracking-wider opacity-80">Your unit</div>
-            <h1 className="text-2xl font-bold mt-1">Sunset Apartments · 3B</h1>
+            <h1 className="text-2xl font-bold mt-1">{unitSummary}</h1>
             <p className="text-sm opacity-85 mt-1">Landlady: {landlady.name}</p>
 
             <div className="mt-4 inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-primary-foreground/15 backdrop-blur">
@@ -235,7 +299,15 @@ function OverviewSection({
   );
 }
 
-function BillsSection() {
+function BillsSection({
+  bills,
+  onPay,
+  hasTenant,
+}: {
+  bills: Bill[];
+  onPay: (bill: Bill) => void;
+  hasTenant: boolean;
+}) {
   return (
     <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft overflow-hidden">
       <div className="flex items-center justify-between p-5 border-b border-border">
@@ -243,48 +315,32 @@ function BillsSection() {
         <Receipt className="w-4 h-4 text-muted-foreground" />
       </div>
       <div className="divide-y divide-border">
-        {bills.map((b) => (
-          <div key={b.label} className="flex items-center gap-4 px-5 py-4">
+        {bills.length === 0 ? (
+          <div className="px-5 py-12 text-center text-sm text-muted-foreground">
+            {hasTenant ? "You have no current bills." : "This account name is not linked to a tenant record yet."}
+          </div>
+        ) : bills.map((b) => (
+          <div key={b.id} className="flex items-center gap-4 px-5 py-4">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                b.tone === "accent"
-                  ? "bg-accent/15 text-accent"
-                  : b.tone === "primary"
-                    ? "bg-primary/10 text-primary"
-                    : "bg-muted text-muted-foreground"
-              }`}
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary"
             >
-              <b.icon className="w-5 h-5" />
+              <Receipt className="w-5 h-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium">{b.label}</div>
-              <div className="text-xs text-muted-foreground">Due {b.due}</div>
+              <div className="text-sm font-medium">{b.title}</div>
+              <div className="text-xs text-muted-foreground">Due {new Date(`${b.dueDate}T00:00:00`).toLocaleDateString()}</div>
             </div>
             <div className="text-right">
-              <div className="text-sm font-semibold">{b.amount}</div>
-              <div
-                className={`text-xs font-medium ${
-                  b.status === "Paid"
-                    ? "text-accent"
-                    : b.status === "Due soon"
-                      ? "text-primary"
-                      : "text-muted-foreground"
-                }`}
-              >
-                {b.status === "Paid" ? (
-                  <span className="inline-flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Paid
-                  </span>
-                ) : (
-                  b.status
-                )}
-              </div>
+              <div className="text-sm font-semibold">₱{b.amount.toLocaleString()}</div>
+              <div className="text-xs font-medium text-primary">Unpaid</div>
             </div>
-            {b.status !== "Paid" && (
-              <button className="text-xs px-3 py-1.5 rounded-lg bg-foreground text-background font-medium hover:opacity-90 transition-smooth">
-                Pay
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => onPay(b)}
+              className="text-xs px-3 py-1.5 rounded-lg bg-foreground text-background font-medium hover:opacity-90 transition-smooth"
+            >
+              Confirm payment
+            </button>
           </div>
         ))}
       </div>
@@ -292,21 +348,25 @@ function BillsSection() {
   );
 }
 
-function HistorySection() {
+function HistorySection({ bills }: { bills: Bill[] }) {
   return (
     <div className="bg-surface-elevated border border-border rounded-2xl shadow-soft">
       <div className="p-5 border-b border-border">
         <h2 className="font-semibold">Payment history</h2>
       </div>
       <div className="divide-y divide-border">
-        {history.map((h) => (
-          <div key={h.label} className="flex items-center justify-between px-5 py-3">
+        {bills.length === 0 ? (
+          <div className="px-5 py-12 text-center text-sm text-muted-foreground">No completed bill payments yet.</div>
+        ) : bills.map((h) => (
+          <div key={h.id} className="flex items-center justify-between px-5 py-3">
             <div>
-              <div className="text-sm font-medium">{h.label}</div>
-              <div className="text-xs text-muted-foreground">{h.date}</div>
+              <div className="text-sm font-medium">{h.title}</div>
+              <div className="text-xs text-muted-foreground">
+                {new Date(h.paidAt ?? `${h.dueDate}T00:00:00`).toLocaleDateString()}
+              </div>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold">{h.amount}</span>
+              <span className="text-sm font-semibold">₱{h.amount.toLocaleString()}</span>
               <span className="text-xs font-medium text-accent inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> Paid
               </span>

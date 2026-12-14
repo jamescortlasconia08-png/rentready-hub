@@ -1,2 +1,3 @@
 - [x] Separate authentication into Log In and Sign Up screens with the requested fields.
-- [ ] Add tenant online-payment options for GCash, GoTyme, and online banks; payment destinations are awaiting the user's details.
+- [x] Share tenant-linked bills between landlady and tenant dashboards, and move confirmed payments into tenant history.
+- [ ] Enable real GCash, GoTyme, or bank payments after the user provides payment destinations; current bill confirmation is a record-only demo action.
